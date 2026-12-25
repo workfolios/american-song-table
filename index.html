@@ -61,45 +61,46 @@
       </div>
     </section>
 
+    <nav class="ast-quick-access" aria-label="Explore the issue">
+      <div class="ast-issue-width ast-quick-access__links">
+        <a class="ast-quick-access__primary" href="#visual-narration">Watch Visual Narration</a>
+        <a href="#feature-story">Read Cover Story</a>
+        <a href="#ast-media-heading">Listen &amp; Download</a>
+      </div>
+    </nav>
+
     <!-- 5.0 FEATURE ARTICLE -->
     <section class="article-section" id="article">
       <div class="container article-container">
         <div class="article-body">
-          <aside
-            class="ast-narration"
-            aria-labelledby="ast-narration-title"
-            aria-describedby="ast-narration-description"
-          >
-            <p class="ast-narration__label">Article Narration</p>
-
-            <p class="ast-narration__title" id="ast-narration-title">American Song Table — Summer 2026 Issue — Article Narration</p>
-
-            <p class="ast-narration__description" id="ast-narration-description">A narrated presentation of the Half Smile Grace feature article, exploring the song, its Lake Byron setting, and Karen’s quiet strength.</p>
-
-            <audio
-              class="ast-narration__audio"
-              controls
-              preload="metadata"
-              aria-label="Play Article Narration"
-            >
-              <source
-                src="assets/media/audio/american-song-table-summer-2026-issue-article-narration.mp3"
-                type="audio/mpeg"
-              >
-              Your browser does not support the audio element.
-            </audio>
-
-            <a
-              class="ast-narration__external"
-              href="https://youtu.be/SerJqrgbstM"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Watch Visual Narration On YouTube; opens in a new tab"
-            >Watch Visual Narration On YouTube</a>
+          <aside class="ast-narration" id="visual-narration" aria-labelledby="ast-narration-title">
+            <h2 class="ast-narration__section-title" id="ast-narration-title">Watch or Listen to the Cover Story</h2>
+            <div class="ast-editorial-spread">
+              <div class="ast-watch-feature">
+                <a class="ast-video-poster" href="https://youtu.be/SerJqrgbstM" target="_blank" rel="noopener noreferrer" aria-label="Watch the Half Smile Grace visual narration on YouTube; opens in a new tab">
+                  <img src="assets/media/previews/visual-narration.webp" width="1280" height="720" alt="" loading="lazy" decoding="async">
+                  <span class="ast-video-poster__play" aria-hidden="true"></span>
+                </a>
+                <h3 class="ast-media__title">Visual Narration</h3>
+                <p class="ast-narration__description">Experience the cover story through spoken narration, music and Lake Byron imagery.</p>
+                <a class="ast-narration__external" href="https://youtu.be/SerJqrgbstM" target="_blank" rel="noopener noreferrer" aria-label="Watch Visual Narration On YouTube; opens in a new tab">Watch on YouTube</a>
+              </div>
+              <div class="ast-listen-feature">
+                <h3 class="ast-media__title">Article Narration</h3>
+                <p class="ast-narration__description" id="ast-narration-description">A narrated presentation of the Half Smile Grace feature article, exploring the song, its Lake Byron setting, and Karen’s quiet strength.</p>
+                <audio class="ast-narration__audio" controls preload="metadata" aria-label="Play Article Narration">
+                  <source src="assets/media/audio/american-song-table-summer-2026-issue-article-narration.mp3" type="audio/mpeg">
+                  Your browser does not support the audio element.
+                </audio>
+                <div class="ast-media__actions">
+                  <a class="ast-media__download" href="assets/media/audio/american-song-table-summer-2026-issue-article-narration.mp3" download aria-label="Download Article Narration MP3">Download MP3 <span class="ast-file-size">(41.1 MB)</span></a>
+                </div>
+              </div>
+            </div>
           </aside>
           <!-- Chapter 1 -->
           <div class="article-chapter">
-            <h3 class="chapter-title">The Power of Restraint</h3>
+            <h3 class="chapter-title" id="feature-story">The Power of Restraint</h3>
             <div class="chapter-rule" aria-hidden="true"></div>
           </div>
           <p>There are songs that announce themselves with drama, and there are songs that understand the deeper power of entering through a screen door. <em>The Room Beside You</em>, an original written by Brian Curr for Karen Sunderman, belongs to the second kind. It begins not with explanation, but with atmosphere: porch coolers, summer heat, the press of family voices, a room too full to stay quiet, the ordinary objects that gather around people who know one another too well to require ceremony.</p>
@@ -207,12 +208,19 @@
 
     <section class="ast-media" aria-labelledby="ast-media-heading">
       <div class="container ast-media__container">
+        <div class="ast-issue-width">
         <h2 class="ast-media__heading" id="ast-media-heading">The Room Beside You</h2>
         <p class="ast-copyright-notice" id="room-beside-you-copyright">&copy; 2026 Brian Curr. All Rights Reserved.</p>
 
+        <div class="ast-recordings">
         <div class="ast-media__item ast-media__recording" aria-labelledby="ast-original-title" aria-describedby="ast-original-description">
+          <div class="ast-recording-header">
+            <img class="ast-album-art" src="assets/media/previews/original-recording.webp" width="384" height="384" alt="" loading="lazy" decoding="async">
+            <div>
           <h3 class="ast-media__title" id="ast-original-title">The Room Beside You</h3>
           <p class="ast-media__description" id="ast-original-description">The original song recording in its simplest listening format.</p>
+            </div>
+          </div>
 
           <audio class="ast-media__audio" controls preload="metadata" aria-label="Play Recording: The Room Beside You">
             <source src="assets/media/audio/the-room-beside-you.mp3" type="audio/mpeg">
@@ -220,14 +228,19 @@
           </audio>
 
           <div class="ast-media__actions">
-            <a class="ast-media__download" href="assets/media/audio/the-room-beside-you.mp3" download aria-label="Download The Room Beside You MP3">Download MP3</a>
+            <a class="ast-media__download" href="assets/media/audio/the-room-beside-you.mp3" download aria-label="Download The Room Beside You MP3">Download MP3 <span class="ast-file-size">(8.1 MB)</span></a>
             <a class="ast-media__external" href="https://youtu.be/CuAUZVwVzBg" target="_blank" rel="noopener noreferrer" aria-label="Listen to The Room Beside You on YouTube; opens in a new tab">Listen On YouTube</a>
           </div>
         </div>
 
         <div class="ast-media__item ast-media__recording" aria-labelledby="ast-starlight-title" aria-describedby="ast-starlight-description">
+          <div class="ast-recording-header">
+            <img class="ast-album-art" src="assets/media/previews/still-starlight.webp" width="384" height="384" alt="" loading="lazy" decoding="async">
+            <div>
           <h3 class="ast-media__title" id="ast-starlight-title">The Room Beside You — Still Starlight Version</h3>
           <p class="ast-media__description" id="ast-starlight-description">A reflective, spacious interpretation for holding quiet strength.</p>
+            </div>
+          </div>
 
           <audio class="ast-media__audio" controls preload="metadata" aria-label="Play Recording: The Room Beside You — Still Starlight Version">
             <source src="assets/media/audio/the-room-beside-you-still-starlight-version.mp3" type="audio/mpeg">
@@ -235,24 +248,49 @@
           </audio>
 
           <div class="ast-media__actions">
-            <a class="ast-media__download" href="assets/media/audio/the-room-beside-you-still-starlight-version.mp3" download aria-label="Download The Room Beside You Still Starlight Version MP3">Download MP3</a>
+            <a class="ast-media__download" href="assets/media/audio/the-room-beside-you-still-starlight-version.mp3" download aria-label="Download The Room Beside You Still Starlight Version MP3">Download MP3 <span class="ast-file-size">(10.0 MB)</span></a>
             <a class="ast-media__external" href="https://youtu.be/w8cLG5aCjBs" target="_blank" rel="noopener noreferrer" aria-label="Listen to The Room Beside You Still Starlight Version on YouTube; opens in a new tab">Listen On YouTube</a>
           </div>
         </div>
 
-        <div class="ast-media__item" aria-labelledby="ast-visualization-title" aria-describedby="ast-visualization-description">
+        </div>
+
+        <div class="ast-media__item ast-editorial-spread ast-lake-feature" aria-labelledby="ast-visualization-title" aria-describedby="ast-visualization-description">
+          <a class="ast-video-poster" href="https://youtu.be/wjq-DVO3atk" target="_blank" rel="noopener noreferrer" aria-label="Watch the Lake Byron Dawn to Dusk visualization on YouTube; opens in a new tab">
+            <img src="assets/media/previews/lake-byron.webp" width="1280" height="720" alt="" loading="lazy" decoding="async">
+            <span class="ast-video-poster__play" aria-hidden="true"></span>
+          </a>
+          <div>
           <h3 class="ast-media__title" id="ast-visualization-title">The Room Beside You — Still Starlight Version — Lake Byron Visualization</h3>
           <p class="ast-media__description" id="ast-visualization-description">The Still Starlight recording paired with a visual journey through the Lake Byron cabin landscape.</p>
 
           <div class="ast-media__actions">
-            <a class="ast-media__download" href="assets/media/video/the-room-beside-you-still-starlight-version-lake-byron-visualization.mp4" download aria-label="Download Visualization MP4">Download Visualization MP4</a>
             <a class="ast-media__external" href="https://youtu.be/wjq-DVO3atk" target="_blank" rel="noopener noreferrer" aria-label="Watch the Lake Byron visualization on YouTube; opens in a new tab">Watch On YouTube</a>
+            <a class="ast-media__download" href="assets/media/video/the-room-beside-you-still-starlight-version-lake-byron-visualization.mp4" download aria-label="Download Visualization MP4">Download MP4 <span class="ast-file-size">(60.4 MB)</span></a>
           </div>
         </div>
 
-        <div class="ast-media__item" aria-labelledby="ast-lead-sheet-title" aria-describedby="ast-lead-sheet-description">
-          <h3 class="ast-media__title" id="ast-lead-sheet-title">Lyric Lead Sheet / Guitar Chord Chart</h3>
+          </div>
+
+        <section class="ast-companions" aria-labelledby="ast-companion-title">
+          <h3 class="ast-companions__title" id="ast-companion-title">Artwork &amp; Companion Materials</h3>
+          <div class="ast-companions__grid">
+            <div class="ast-media__item ast-companion-cover">
+              <img class="ast-print-preview" src="assets/media/previews/summer-2026-cover.webp" width="1086" height="1448" alt="American Song Table Summer 2026 issue cover" loading="lazy" decoding="async">
+              <div>
+                <h4 class="ast-media__title">Summer 2026 Issue Cover</h4>
+                <p class="ast-media__description">The original magazine cover featuring Half Smile Grace and Karen’s profile portrait.</p>
+                <a class="ast-media__download" href="assets/media/american-song-table-summer-2026.jpg" download>Download JPG <span class="ast-file-size">(0.5 MB)</span></a>
+              </div>
+            </div>
+        <div class="ast-media__item ast-companion-lead" aria-labelledby="ast-lead-sheet-title" aria-describedby="ast-lead-sheet-description">
+          <div class="ast-companion-cover">
+            <img class="ast-print-preview" src="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-lyric-lead-sheet-cover.jpg" alt="Lyric lead sheet cover" loading="lazy" decoding="async">
+            <div>
+          <h4 class="ast-media__title" id="ast-lead-sheet-title">Lyric Lead Sheet / Guitar Chord Chart</h4>
           <p class="ast-media__description" id="ast-lead-sheet-description">A three-page lyric and chord reference for reading, playing, singing along, or keeping with the song.</p>
+            </div>
+          </div>
 
           <div class="ast-media__actions ast-media__actions--downloads">
             <div class="ast-media__pdf-set">
@@ -266,6 +304,9 @@
             </div>
           </div>
         </div>
+          </div>
+        </section>
+        </div>
       </div>
     </section>
 
@@ -274,7 +315,9 @@
       <div class="container contact-container">
         <div class="contact-divider" aria-hidden="true"></div>
         <div class="contact-wrapper">
-          <h3 class="contact-title" id="contact-title">Inquiries &amp; Submissions</h3>
+          <details class="ast-inquiry">
+            <summary><span class="contact-title" id="contact-title">Archive Inquiry</span></summary>
+            <p class="ast-inquiry__intro">Questions about media access, the archive, or editorial submissions are welcome.</p>
           <form id="contact-form" class="premium-form" action="https://formspree.io/f/mrenokqv" method="POST">
             <div class="form-row">
               <div class="form-group" id="contact-name-group">
@@ -290,13 +333,15 @@
 
             <div class="form-row">
               <div class="form-group" id="contact-org-group">
-                <label for="contact-org" class="form-label">Organization / Affiliation</label>
-                <input type="text" id="contact-org" name="organization" class="form-input" required placeholder="Academic, publication, or institutional affinity">
+                <label for="contact-org" class="form-label">Organization / Affiliation (optional)</label>
+                <input type="text" id="contact-org" name="organization" class="form-input" placeholder="If applicable">
               </div>
 
               <div class="form-group" id="contact-type-group">
                 <label for="contact-type" class="form-label">Inquiry Purpose</label>
                 <select id="contact-type" name="type" class="form-select" required>
+                  <option value="" disabled selected>Select inquiry purpose</option>
+                  <option value="Media Access or Download Question">Media Access or Download Question</option>
                   <option value="Article Submission Proposal">Article Submission Proposal</option>
                   <option value="Archive Retrieval Request">Archive Retrieval Request</option>
                   <option value="General Inquiry">General Inquiry</option>
@@ -306,12 +351,13 @@
             
             <div class="form-group" id="contact-msg-group">
               <label for="contact-msg" class="form-label">Message</label>
-              <textarea id="contact-msg" name="message" class="form-textarea" required placeholder="Outline your proposal, archive request, or inquiry..."></textarea>
+              <textarea id="contact-msg" name="message" class="form-textarea" required placeholder="How can we help?"></textarea>
             </div>
             
             <button type="submit" id="contact-submit-btn" class="btn-submit">Submit</button>
             <div id="contact-status" class="form-status" aria-live="polite"></div>
           </form>
+          </details>
         </div>
       </div>
     </section>
