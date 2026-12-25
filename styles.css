@@ -796,6 +796,21 @@ input:focus-visible {
   margin-right: auto;
 }
 
+/* Desktop editorial measure: widen only the chapter reading surface, within
+   the existing 1100px editorial container and its 24px side padding.
+   Retain the 680px narrow-view measure, bridge continuously from 890px,
+   and preserve the independent narration utility's original proportions. */
+@media (min-width: 890px) {
+  .article-body {
+    max-width: min(100%, calc(100vw - 210px));
+  }
+
+  .article-body > .ast-narration {
+    max-width: 680px;
+    margin-inline: auto;
+  }
+}
+
 .article-body p {
   line-height: 1.8;
   margin-bottom: 1.25rem;

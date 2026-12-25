@@ -208,3 +208,93 @@ test('WCAG A/AA accessibility regressions are blocked', async ({page}, testInfo)
 
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 });
+
+test('feature article preserves all 13 chapters and the expanded desktop reading measure', async ({page}, testInfo) => {
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await page.evaluate(() => document.fonts?.ready);
+
+  const initial = page.viewportSize();
+  const viewports = [initial];
+  // Exercise the fluid-width transition and full desktop cap once; the
+  // representative viewport is still validated in every browser project.
+  if (testInfo.project.name === 'chromium-desktop-1440') {
+    viewports.push(
+      {width: 768, height: 1024},
+      {width: 889, height: 900},
+      {width: 890, height: 900},
+      {width: 891, height: 900},
+      {width: 1024, height: 768},
+      {width: 1262, height: 900},
+      {width: 1280, height: 900},
+      {width: 1792, height: 900},
+      {width: 390, height: 844},
+    );
+  }
+  const evidence = [];
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    const state = await page.evaluate(() => {
+      const container = document.querySelector('#article .article-container');
+      const body = container.querySelector('.article-body');
+      const narration = body.querySelector('.ast-narration');
+      const frame = container.getBoundingClientRect();
+      const frameStyle = getComputedStyle(container);
+      const contentLeft = frame.left + parseFloat(frameStyle.paddingLeft);
+      const contentRight = frame.right - parseFloat(frameStyle.paddingRight);
+      const bodyRect = body.getBoundingClientRect();
+      const narrationRect = narration.getBoundingClientRect();
+      const chapterRects = [...body.querySelectorAll(':scope > .article-chapter')].map(el => {
+        const rect = el.getBoundingClientRect();
+        return {left: rect.left, right: rect.right, width: rect.width};
+      });
+      const paragraphRects = [...body.querySelectorAll(':scope > p')].map(el => {
+        const rect = el.getBoundingClientRect();
+        return {left: rect.left, right: rect.right};
+      });
+      return {
+        viewportWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        contentLeft, contentRight,
+        article: {left: bodyRect.left, right: bodyRect.right, width: bodyRect.width},
+        narration: {left: narrationRect.left, right: narrationRect.right, width: narrationRect.width},
+        chapterRects, paragraphRects,
+        chapterCount: chapterRects.length,
+        fontFamily: getComputedStyle(body).fontFamily,
+        fontSize: parseFloat(getComputedStyle(body).fontSize),
+      };
+    });
+    const available = state.contentRight - state.contentLeft;
+    const expected = Math.min(available, Math.max(680, state.viewportWidth - 210));
+    const expectedNarration = Math.min(680, available);
+    expect(state.chapterCount, 'all 13 chapters must remain present').toBe(13);
+    expect(state.paragraphRects.length, 'chapter prose must remain present').toBeGreaterThan(13);
+    expect(Math.abs(state.article.width - expected), 'article must use the approved fluid measure').toBeLessThanOrEqual(1);
+    expect(Math.abs(state.article.left + state.article.right - state.contentLeft - state.contentRight), 'article must remain centered within the existing editorial frame').toBeLessThanOrEqual(1);
+    for (const rect of [...state.chapterRects, ...state.paragraphRects]) {
+      expect(Math.abs(rect.left - state.article.left), 'chapter heading and prose share left alignment').toBeLessThanOrEqual(1);
+      expect(Math.abs(rect.right - state.article.right), 'chapter heading and prose share right alignment').toBeLessThanOrEqual(1);
+    }
+    expect(Math.abs(state.narration.width - expectedNarration), 'narration utility retains prior width').toBeLessThanOrEqual(1);
+    expect(Math.abs(state.narration.left + state.narration.right - state.contentLeft - state.contentRight), 'narration utility remains centered').toBeLessThanOrEqual(1);
+    expect(state.fontFamily).toContain('Playfair Display');
+    expect(Math.abs(state.fontSize - (viewport.width <= 768 ? 17.6 : 18.88))).toBeLessThanOrEqual(0.1);
+    expect(state.scrollWidth).toBeLessThanOrEqual(state.clientWidth + 1);
+    evidence.push({viewport, ...state});
+    if (viewport === initial || [1024, 1792].includes(viewport.width)) {
+      await page.evaluate(() => {
+        const chapter = document.querySelector('#article .article-chapter');
+        window.scrollTo({top: chapter.getBoundingClientRect().top + window.scrollY - 36, behavior: 'instant'});
+      });
+      await page.screenshot({
+        path: evidencePath('screenshots', `${testInfo.project.name}-article-${viewport.width}x${viewport.height}.png`),
+        fullPage: false,
+        animations: 'disabled',
+      });
+    }
+  }
+  writeFileSync(
+    evidencePath('article-geometry', `${testInfo.project.name}.json`),
+    JSON.stringify(evidence, null, 2),
+  );
+});
