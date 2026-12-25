@@ -9,3 +9,8 @@ f5ee90cac05eb3875a8f227a7329cb269cd1e69522610b7207725e2f16d7c00f  public/assets/
 f8b16dc631316b363ce294b399d3c7cd01680e6b00ac79f51b224f785a491512  public/assets/media/audio/the-room-beside-you-still-starlight-version.mp3
 4de2e4e4b1d181cea5148231b1f163e773c15a5b96c9c2ec533e4b97ed864fa1  public/assets/media/audio/the-room-beside-you.mp3
 8e64b800c6017055e8b9a6d08d385ba90d91a40c59072e60779384e088df971a  public/assets/media/video/the-room-beside-you-still-starlight-version-lake-byron-visualization.mp4
+4ab6c9b7dd4d23d1fb1873fde732f1c9846eb21450a26e9c79b85e34032d44ca  public/assets/media/previews/lake-byron.webp
+019e6fe906d2e8bf7ea4f48e7dff15a853b2a63488295bf34c7c01bcec09e059  public/assets/media/previews/original-recording.webp
+ccf7544c1da8a0d6f6a17f2af21ffe5e3f2db7c141af91931a7226e390a15e42  public/assets/media/previews/still-starlight.webp
+d792fa1a31cb5438936643000e424d549b53469bb1b70f147c995adac7691250  public/assets/media/previews/summer-2026-cover.webp
+fc6167800803267155428d12056141b80eff08aabb58d2fa0153c96a40220aa7  public/assets/media/previews/visual-narration.webp

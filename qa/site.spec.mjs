@@ -117,13 +117,20 @@ test('approved styling renders and the page does not fall back to unstyled HTML'
     fullPage: false,
   });
 
+  const narration = page.locator('.ast-narration');
+  await expectImageLoaded(narration.locator('img'));
+  await narration.screenshot({path: evidencePath('screenshots', `${projectName}-narration.png`)});
+  await page.locator('.ast-quick-access').screenshot({path: evidencePath('screenshots', `${projectName}-quick-access.png`)});
   const mediaSection = page.locator('.ast-media');
+  for (const img of await mediaSection.locator('img').all()) await expectImageLoaded(img);
   await mediaSection.scrollIntoViewIfNeeded();
   await mediaSection.screenshot({path: evidencePath('screenshots', `${projectName}-media.png`)});
 
   const contactSection = page.locator('.contact-section');
   await contactSection.scrollIntoViewIfNeeded();
   await contactSection.screenshot({path: evidencePath('screenshots', `${projectName}-contact.png`)});
+  await contactSection.locator('summary').click();
+  await contactSection.screenshot({path: evidencePath('screenshots', `${projectName}-contact-expanded.png`)});
 });
 
 test('publication downloads and mobile lead-sheet viewer are available', async ({page, request}, testInfo) => {
@@ -193,6 +200,7 @@ test('WCAG A/AA accessibility regressions are blocked', async ({page}, testInfo)
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
 
+  await page.locator('.ast-inquiry summary').click(); // Audit the full form, not only its collapsed disclosure.
   await page.addScriptTag({path: axePath});
   const results = await page.evaluate(async () => window.axe.run(document, {
     runOnly: {
@@ -266,7 +274,7 @@ test('feature article preserves all 13 chapters and the expanded desktop reading
     });
     const available = state.contentRight - state.contentLeft;
     const expected = Math.min(available, Math.max(680, state.viewportWidth - 210));
-    const expectedNarration = Math.min(680, available);
+    const expectedNarration = expected;
     expect(state.chapterCount, 'all 13 chapters must remain present').toBe(13);
     expect(state.paragraphRects.length, 'chapter prose must remain present').toBeGreaterThan(13);
     expect(Math.abs(state.article.width - expected), 'article must use the approved fluid measure').toBeLessThanOrEqual(1);
@@ -275,7 +283,7 @@ test('feature article preserves all 13 chapters and the expanded desktop reading
       expect(Math.abs(rect.left - state.article.left), 'chapter heading and prose share left alignment').toBeLessThanOrEqual(1);
       expect(Math.abs(rect.right - state.article.right), 'chapter heading and prose share right alignment').toBeLessThanOrEqual(1);
     }
-    expect(Math.abs(state.narration.width - expectedNarration), 'narration utility retains prior width').toBeLessThanOrEqual(1);
+    expect(Math.abs(state.narration.width - expectedNarration), 'narration spread aligns with the approved article measure').toBeLessThanOrEqual(1);
     expect(Math.abs(state.narration.left + state.narration.right - state.contentLeft - state.contentRight), 'narration utility remains centered').toBeLessThanOrEqual(1);
     expect(state.fontFamily).toContain('Playfair Display');
     expect(Math.abs(state.fontSize - (viewport.width <= 768 ? 17.6 : 18.88))).toBeLessThanOrEqual(0.1);
@@ -297,4 +305,84 @@ test('feature article preserves all 13 chapters and the expanded desktop reading
     evidencePath('article-geometry', `${testInfo.project.name}.json`),
     JSON.stringify(evidence, null, 2),
   );
+});
+
+
+test('R01 quick access, media routes, image proportions, responsive composition and inquiry contract', async ({page, request}, testInfo) => {
+  const unexpectedYouTube = [];
+  page.on('request', r => {
+    if (/https:\/\/(?:[^/]+\.)?(?:youtube(?:-nocookie)?\.com|youtu\.be)\//.test(r.url())) unexpectedYouTube.push(r.url());
+  });
+  await page.goto('/', {waitUntil: 'networkidle'});
+  const navigation = page.getByRole('navigation', {name: 'Explore the issue'});
+  await expect(navigation.getByRole('link', {name: 'Watch Visual Narration'})).toHaveAttribute('href', '#visual-narration');
+  await expect(navigation.getByRole('link', {name: 'Read Cover Story'})).toHaveAttribute('href', '#feature-story');
+  await expect(navigation.getByRole('link', {name: 'Listen & Download'})).toHaveAttribute('href', '#ast-media-heading');
+  for (const link of await navigation.getByRole('link').all()) {
+    await link.click();
+    const href = await link.getAttribute('href');
+    expect(new URL(page.url()).hash).toBe(href);
+    await expect(page.locator(href)).toHaveCount(1);
+    expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  }
+  const posters = page.locator('.ast-video-poster');
+  await expect(posters).toHaveCount(2);
+  const links = ['https://youtu.be/SerJqrgbstM', 'https://youtu.be/wjq-DVO3atk'];
+  for (let i = 0; i < links.length; i++) {
+    await expect(posters.nth(i)).toHaveAttribute('href', links[i]);
+    await expect(posters.nth(i)).toHaveAttribute('target', '_blank');
+    await expect(posters.nth(i)).toHaveAttribute('rel', 'noopener noreferrer');
+    const img = posters.nth(i).locator('img');
+    await expectImageLoaded(img);
+    const ratio = await img.evaluate(el => el.naturalWidth / el.naturalHeight);
+    expect(Math.abs(ratio - 16 / 9)).toBeLessThan(0.01);
+  }
+  expect(await page.locator('a[href="https://youtu.be/CuAUZVwVzBg"]').count()).toBe(1);
+  expect(await page.locator('a[href="https://youtu.be/w8cLG5aCjBs"]').count()).toBe(1);
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect(unexpectedYouTube).toEqual([]);
+  await expect(page.locator('audio[controls]')).toHaveCount(3);
+  await expect(page.locator('audio[autoplay], video[autoplay]')).toHaveCount(0);
+  const downloads = [
+    'assets/media/audio/american-song-table-summer-2026-issue-article-narration.mp3',
+    'assets/media/audio/the-room-beside-you.mp3',
+    'assets/media/audio/the-room-beside-you-still-starlight-version.mp3',
+    'assets/media/video/the-room-beside-you-still-starlight-version-lake-byron-visualization.mp4',
+    'assets/media/american-song-table-summer-2026.jpg',
+  ];
+  for (const href of downloads) await expect(page.locator(`a[download][href="${href}"]`)).toHaveCount(1);
+  if (testInfo.project.name === 'chromium-desktop-1440') {
+    await expectResource(request, new URL(downloads[3], page.url()).toString(), ['video/mp4', 'application/octet-stream'], 60_000_000);
+    await expectResource(request, new URL(downloads[4], page.url()).toString(), 'image/jpeg', 500_000);
+  }
+  const layout = await page.evaluate(() => {
+    const rect = sel => document.querySelector(sel).getBoundingClientRect();
+    const n = rect('.ast-narration'), m = rect('.ast-media__container > .ast-issue-width');
+    const watch = rect('.ast-watch-feature'), listen = rect('.ast-listen-feature');
+    const original = rect('.ast-recording-header'), starlight = rect('.ast-media__recording:nth-child(2) .ast-recording-header');
+    return {width: window.innerWidth, mediaAligned: Math.abs(n.left - m.left) <= 1 && Math.abs(n.width - m.width) <= 1,
+      watchLeft: watch.left, listenLeft: listen.left, watchBottom: watch.bottom, listenTop: listen.top,
+      originalLeft: original.left, starlightLeft: starlight.left, originalTop: original.top, starlightTop: starlight.top,
+      scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth};
+  });
+  expect(layout.mediaAligned).toBe(true);
+  if (layout.width >= 890) {
+    expect(layout.listenLeft).toBeGreaterThan(layout.watchLeft);
+    expect(layout.starlightLeft).toBeGreaterThan(layout.originalLeft);
+    expect(Math.abs(layout.originalTop - layout.starlightTop)).toBeLessThanOrEqual(1);
+  } else {
+    expect(layout.listenTop).toBeGreaterThan(layout.watchBottom);
+    expect(layout.starlightTop).toBeGreaterThan(layout.originalTop);
+  }
+  expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth + 1);
+  const inquiry = page.locator('.ast-inquiry');
+  await expect(inquiry).not.toHaveAttribute('open', '');
+  await inquiry.locator('summary').click();
+  await expect(page.locator('#contact-org')).toBeVisible();
+  await expect(page.locator('#contact-org')).not.toHaveAttribute('required', '');
+  await expect(page.locator('#contact-type')).toHaveValue('');
+  expect(await page.locator('#contact-type').evaluate(el => el.checkValidity())).toBe(false);
+  await expect(page.locator('#contact-form')).toHaveAttribute('action', 'https://formspree.io/f/mrenokqv');
+  await page.locator('#contact-type').selectOption('General Inquiry');
+  expect(await page.locator('#contact-type').evaluate(el => el.checkValidity())).toBe(true);
 });

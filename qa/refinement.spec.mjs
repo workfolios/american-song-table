@@ -283,11 +283,13 @@ test('form processing, success, provider error, and network recovery states are 
   async function completeForm() {
     await page.locator('#contact-name').fill('QA Test');
     await page.locator('#contact-email').fill('qa@example.com');
-    await page.locator('#contact-org').fill('American Song Table QA');
+    // Affiliation is intentionally optional; validate an inquiry without it.
+    await page.locator('#contact-type').selectOption('General Inquiry');
     await page.locator('#contact-msg').fill('Deterministic browser QA message.');
   }
 
   await page.goto('/', {waitUntil: 'domcontentloaded'});
+  await page.locator('.ast-inquiry summary').click();
   await page.route(formUrl, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 150));
     await route.fulfill({status: 200, contentType: 'application/json', body: '{}'});
