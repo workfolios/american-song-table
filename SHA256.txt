@@ -14,3 +14,4 @@ f8b16dc631316b363ce294b399d3c7cd01680e6b00ac79f51b224f785a491512  public/assets/
 ccf7544c1da8a0d6f6a17f2af21ffe5e3f2db7c141af91931a7226e390a15e42  public/assets/media/previews/still-starlight.webp
 d792fa1a31cb5438936643000e424d549b53469bb1b70f147c995adac7691250  public/assets/media/previews/summer-2026-cover.webp
 fc6167800803267155428d12056141b80eff08aabb58d2fa0153c96a40220aa7  public/assets/media/previews/visual-narration.webp
+e3ac9267495a4122a078749bacdc855a194a8c246cd1aa0d1008ba931e255443  public/assets/images/editorial/american-song-table-youtube-profile.png
