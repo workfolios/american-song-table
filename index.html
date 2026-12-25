@@ -429,26 +429,65 @@
     });
   </script>
 
-  <!-- issue footer -->
+  <!-- issue footer — 4B symbol-led editorial imprint -->
   <footer class="issue-footer">
-    <div class="container footer-container">
-      <div class="footer-end-mark" aria-hidden="true">
-        <img
-          src="assets/images/editorial/american-song-table-editorial-end-mark.png"
-          alt=""
-          width="520"
-          height="1012"
-          loading="lazy"
-          decoding="async"
-        >
+    <div class="footer-container">
+      <div class="footer-main">
+        <div class="footer-imprint">
+          <img class="footer-mark"
+               src="assets/images/editorial/american-song-table-youtube-profile.png"
+               alt="American Song Table"
+               width="1254" height="1254" loading="lazy" decoding="async">
+          <p class="footer-dedication"><em>Dedicated to exploring and preserving the human stories and cultural memories carried through song</em></p>
+        </div>
+        <nav class="footer-archive" aria-label="Archived Issue Index">
+          <h2 class="footer-archive-heading">Archived Issue Index</h2>
+          <a class="footer-issue-link" href="#feature-story">
+            <span class="footer-issue-copy">
+              <span class="footer-issue-season">Summer 2026 -</span>
+              <span class="footer-issue-story">Feature Cover Story: <em>Half Smile Grace</em></span>
+            </span>
+            <span class="footer-arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="footer-inquiry-link" href="#contact">
+            <span>Archive Inquiry</span>
+            <span class="footer-arrow" aria-hidden="true">→</span>
+          </a>
+        </nav>
       </div>
-      <p class="footer-brand">American Song Table</p>
-      <address class="footer-address">
-        25 Madison Ave 24th Floor<br>
-        New York, NY 10010
-      </address>
+      <div class="footer-utility-strip">
+        <p class="footer-copyright">© 2026 American Song Table. All rights reserved.</p>
+        <div class="footer-utility-links">
+          <a href="https://www.youtube.com/@american-song-table" target="_blank" rel="noopener noreferrer" aria-label="YouTube Channel (opens in a new tab)">
+            <svg class="footer-youtube-icon" width="24" height="18" viewBox="0 0 24 18" fill="none" aria-hidden="true" focusable="false">
+              <rect x="1.5" y="2" width="21" height="14" rx="3.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 5.7 15.5 9 10 12.3Z" fill="currentColor"/>
+            </svg>
+            <span>YouTube Channel</span>
+          </a>
+          <a href="#masthead">
+            <span>Back to top</span><span class="footer-up-arrow" aria-hidden="true">↑</span>
+          </a>
+        </div>
+      </div>
     </div>
   </footer>
+
+  <script>
+    // R02: the footer opens the existing inquiry disclosure in place.
+    // Keep the real fragment link as the no-script and modified-click fallback.
+    document.querySelector('.issue-footer .footer-inquiry-link')?.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const inquiry = document.querySelector('#contact details.ast-inquiry');
+      const summary = inquiry?.querySelector('summary');
+      if (!inquiry || !summary) return;
+      event.preventDefault();
+      inquiry.open = true;
+      if (location.hash !== '#contact') history.pushState(null, '', '#contact');
+      summary.focus({preventScroll: true});
+      summary.scrollIntoView({block: 'center', behavior: 'auto'});
+    });
+  </script>
 
 </body>
 </html>

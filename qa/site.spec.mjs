@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {mkdirSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
@@ -385,4 +386,140 @@ test('R01 quick access, media routes, image proportions, responsive composition 
   await expect(page.locator('#contact-form')).toHaveAttribute('action', 'https://formspree.io/f/mrenokqv');
   await page.locator('#contact-type').selectOption('General Inquiry');
   expect(await page.locator('#contact-type').evaluate(el => el.checkValidity())).toBe(true);
+});
+
+test('R02 shared editorial footer preserves the brand asset, responsive layout and archive navigation', async ({page, request}, testInfo) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  const externalRequests = [];
+  page.on('request', r => {
+    if (/formspree\.io|youtube\.com|youtu\.be/.test(r.url())) externalRequests.push(r.url());
+  });
+  await page.goto('/', {waitUntil: 'networkidle'});
+  await page.evaluate(() => document.fonts.ready);
+  const footer = page.locator('footer.issue-footer');
+  await expect(footer).toHaveCount(1);
+  const mark = footer.locator('.footer-mark');
+  await expectImageLoaded(mark);
+  await expect(mark).toHaveAttribute('src', 'assets/images/editorial/american-song-table-youtube-profile.png');
+  expect(await mark.evaluate(el => [el.naturalWidth, el.naturalHeight])).toEqual([1254, 1254]);
+  if (testInfo.project.name === 'chromium-desktop-1440') {
+    const asset = await request.get(new URL(await mark.getAttribute('src'), page.url()).href);
+    expect(asset.status()).toBe(200);
+    expect(asset.headers()['content-type']).toContain('image/png');
+    expect(createHash('sha256').update(await asset.body()).digest('hex')).toBe('e3ac9267495a4122a078749bacdc855a194a8c246cd1aa0d1008ba931e255443');
+  }
+  const dedication = footer.locator('.footer-dedication em');
+  await expect(dedication).toHaveText('Dedicated to exploring and preserving the human stories and cultural memories carried through song');
+  expect(await dedication.evaluate(el => getComputedStyle(el).fontStyle)).toBe('italic');
+  await expect(footer.locator('.footer-archive-heading')).toHaveText('Archived Issue Index');
+  await expect(footer.locator('.footer-issue-season')).toHaveText('Summer 2026 -');
+  await expect(footer.locator('.footer-issue-story')).toHaveText('Feature Cover Story: Half Smile Grace');
+  await expect(footer.locator('.footer-issue-story em')).toHaveText('Half Smile Grace');
+  await expect(footer.locator('.footer-copyright')).toHaveText('© 2026 American Song Table. All rights reserved.');
+  await expect(page.locator('#room-beside-you-copyright')).toHaveText('© 2026 Brian Curr. All Rights Reserved.');
+  await expect(footer).not.toContainText('Madison Ave');
+  await expect(footer).not.toContainText('Fall 2026');
+  await expect(footer.getByRole('link')).toHaveCount(4);
+  const issueLink = footer.locator('.footer-issue-link');
+  const inquiryLink = footer.locator('.footer-inquiry-link');
+  const channel = footer.getByRole('link', {name: 'YouTube Channel (opens in a new tab)', exact: true});
+  const back = footer.getByRole('link', {name: 'Back to top', exact: true});
+  await expect(issueLink).toHaveAttribute('href', '#feature-story');
+  await expect(inquiryLink).toHaveAttribute('href', '#contact');
+  await expect(channel).toHaveAttribute('href', 'https://www.youtube.com/@american-song-table');
+  await expect(channel).toHaveAttribute('target', '_blank');
+  await expect(channel).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(back).toHaveAttribute('href', '#masthead');
+  for (const id of ['#feature-story', '#contact', '#masthead']) await expect(page.locator(id)).toHaveCount(1);
+
+  const initial = page.viewportSize();
+  const viewports = [initial];
+  if (testInfo.project.name === 'chromium-desktop-1440') {
+    viewports.push({width:320,height:800}, {width:359,height:800}, {width:360,height:800},
+      {width:889,height:900}, {width:890,height:900}, {width:1024,height:768});
+  }
+  const measurements = [];
+  for (const viewport of viewports) {
+    await page.setViewportSize(viewport);
+    await page.evaluate(() => document.fonts.ready);
+    const geometry = await footer.evaluate(root => {
+      const rect = el => {
+        const r = el.getBoundingClientRect();
+        return {left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width,height:r.height};
+      };
+      const find = s => root.querySelector(s);
+      const logo = find('.footer-mark');
+      const elements = [...root.querySelectorAll('.footer-imprint, .footer-mark, .footer-dedication, .footer-archive, .footer-archive-heading, .footer-issue-copy, .footer-issue-story, .footer-copyright, .footer-utility-links, a')];
+      return {width:innerWidth,
+        docWidth:document.documentElement.clientWidth, docScrollWidth:document.documentElement.scrollWidth,
+        root:rect(root), imprint:rect(find('.footer-imprint')), archive:rect(find('.footer-archive')),
+        mark:rect(logo), dedication:rect(find('.footer-dedication')),
+        headingSize:parseFloat(getComputedStyle(find('.footer-archive-heading')).fontSize),
+        issueSize:parseFloat(getComputedStyle(find('.footer-issue-season')).fontSize),
+        active: [...root.querySelectorAll('a')].map(rect), bounded:elements.map(rect),
+        radius:getComputedStyle(logo).borderRadius,
+        pageColor:getComputedStyle(document.body).backgroundColor,footerColor:getComputedStyle(root).backgroundColor,
+        desktopColumns:getComputedStyle(find('.footer-main')).gridTemplateColumns};
+    });
+    expect(geometry.docScrollWidth).toBeLessThanOrEqual(geometry.docWidth+1);
+    expect(geometry.footerColor).toBe(geometry.pageColor);
+    expect(geometry.radius).toBe('50%');
+    expect(Math.abs(geometry.mark.width-geometry.mark.height)).toBeLessThanOrEqual(1);
+    expect(geometry.headingSize).toBeGreaterThan(geometry.issueSize);
+    for (const r of geometry.active) expect(r.height).toBeGreaterThanOrEqual(44);
+    for (const r of geometry.bounded) {
+      expect(r.left).toBeGreaterThanOrEqual(geometry.root.left-1);
+      expect(r.right).toBeLessThanOrEqual(geometry.root.right+1);
+    }
+    if (viewport.width>=890) {
+      expect(geometry.archive.left).toBeGreaterThanOrEqual(geometry.imprint.right-1);
+      expect(geometry.mark.width).toBe(126);
+    } else {
+      expect(geometry.archive.top).toBeGreaterThanOrEqual(geometry.imprint.bottom-1);
+      expect(geometry.mark.width).toBeLessThanOrEqual(84);
+    }
+    if (viewport.width>=360) expect(geometry.dedication.left).toBeGreaterThan(geometry.mark.right);
+    measurements.push({viewport,...geometry});
+    if (viewport===initial || viewport.width===320) {
+      await footer.scrollIntoViewIfNeeded();
+      await footer.screenshot({path:evidencePath('screenshots', `${testInfo.project.name}-r02-footer-${viewport.width}.png`), animations:'disabled'});
+    }
+  }
+  await page.setViewportSize(initial);
+  writeFileSync(evidencePath('footer-geometry', `${testInfo.project.name}.json`), JSON.stringify(measurements,null,2));
+
+  // All four links are real, keyboard-reachable anchors. No external navigation or form submission is triggered here.
+  await issueLink.focus();
+  await page.keyboard.press('Tab');
+  await expect(inquiryLink).toBeFocused();
+  expect(await inquiryLink.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none');
+  await page.keyboard.press('Tab');
+  await expect(channel).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(back).toBeFocused();
+
+  await issueLink.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).hash).toBe('#feature-story');
+  await expect.poll(() => page.locator('#feature-story').evaluate(el => {
+    const r=el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight;
+  })).toBe(true);
+
+  const inquiry = page.locator('#contact details.ast-inquiry');
+  await expect(inquiry).not.toHaveAttribute('open', '');
+  await inquiryLink.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).hash).toBe('#contact');
+  await expect(inquiry).toHaveAttribute('open','');
+  await expect(inquiry.locator('summary')).toBeFocused();
+  await expect(page.locator('#contact-form')).toBeVisible();
+  await expect(page.locator('#contact-form')).toHaveAttribute('action', 'https://formspree.io/f/mrenokqv');
+  await expect(page.locator('#contact-type')).toHaveValue('');
+  expect(externalRequests).toEqual([]);
+
+  await back.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).hash).toBe('#masthead');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2);
+  expect(externalRequests).toEqual([]);
 });
