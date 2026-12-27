@@ -223,7 +223,7 @@ test('WCAG A/AA accessibility regressions are blocked', async ({page}, testInfo)
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 });
 
-test('feature article preserves all 13 chapters and the independent reading and multimedia measures', async ({page}, testInfo) => {
+test('feature article preserves all 13 chapters and aligns prose with the shared editorial frame', async ({page}, testInfo) => {
   await page.goto('/', {waitUntil: 'networkidle'});
   await page.evaluate(() => document.fonts?.ready);
 
@@ -263,10 +263,23 @@ test('feature article preserves all 13 chapters and the independent reading and 
         const rect = el.getBoundingClientRect();
         return {left: rect.left, right: rect.right, width: rect.width};
       });
-      const paragraphRects = [...body.querySelectorAll(':scope > p')].map(el => {
+      const headingRects = [...body.querySelectorAll(':scope > .article-chapter .chapter-title')].map(el => {
         const rect = el.getBoundingClientRect();
         return {left: rect.left, right: rect.right};
       });
+      const ruleRects = [...body.querySelectorAll(':scope > .article-chapter .chapter-rule')].map(el => {
+        const rect = el.getBoundingClientRect();
+        return {left: rect.left, width: rect.width};
+      });
+      const paragraphRects = [...body.querySelectorAll(':scope > p')].map(el => {
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {left: rect.left, right: rect.right, width: rect.width,
+          fontSize: parseFloat(style.fontSize), lineHeight: parseFloat(style.lineHeight),
+          overflow: Math.max(0, el.scrollWidth - el.clientWidth)};
+      });
+      const proseAndHeadings = [...body.querySelectorAll(':scope > .article-chapter .chapter-title, :scope > p')]
+        .map(el => el.textContent.replace(/\s+/g, ' ').trim());
       return {
         viewportWidth: window.innerWidth,
         scrollWidth: document.documentElement.scrollWidth,
@@ -274,7 +287,7 @@ test('feature article preserves all 13 chapters and the independent reading and 
         contentLeft, contentRight,
         article: {left: bodyRect.left, right: bodyRect.right, width: bodyRect.width},
         narration: {left: narrationRect.left, right: narrationRect.right, width: narrationRect.width},
-        chapterRects, paragraphRects,
+        chapterRects, headingRects, ruleRects, paragraphRects, proseAndHeadings,
         chapterCount: chapterRects.length,
         fontFamily: getComputedStyle(body).fontFamily,
         fontSize: parseFloat(getComputedStyle(body).fontSize),
@@ -287,9 +300,12 @@ test('feature article preserves all 13 chapters and the independent reading and 
     const w = state.viewportWidth;
     const expectedNarration = w < 1024 ? Math.min(available, Math.max(680, w - 210))
       : Math.min(1.125*w - 338, .5*w + 460, .1875*w + 910, 1240);
-    const expected = Math.min(expectedNarration, 820);
-    const targets = {1024:814, 1280:1100, 1440:1180, 1792:1240, 1920:1240};
+    const expected = expectedNarration;
+    const targets = {320:272, 390:342, 768:680, 1024:814, 1280:1100, 1440:1180, 1792:1240, 1920:1240};
     if (targets[w]) {
+      expect(Math.abs(state.article.width - targets[w]), 'article matches the approved viewport target').toBeLessThanOrEqual(1);
+    }
+    if (targets[w] && w >= 1024) {
       for (const selector of ['.ast-media__container > .ast-issue-width', '.ast-companions', '.issue-footer .footer-container']) {
         const box = await page.locator(selector).boundingBox();
         expect(Math.abs(box.width - targets[w])).toBeLessThanOrEqual(1);
@@ -298,6 +314,10 @@ test('feature article preserves all 13 chapters and the independent reading and 
     }
     expect(state.chapterCount, 'all 13 chapters must remain present').toBe(13);
     expect(state.paragraphRects.length, 'all 24 prose paragraphs must remain present').toBe(24);
+    expect(state.headingRects).toHaveLength(13);
+    expect(state.ruleRects).toHaveLength(13);
+    expect(createHash('sha256').update(JSON.stringify(state.proseAndHeadings)).digest('hex'),
+      'approved R04 chapter headings and prose remain unchanged').toBe('d7c78d99a92695cf14d00fe2f52a6be24dbd13f3d3f75de440069ed568adb564');
     expect(state.lineHeight).toBeCloseTo(state.fontSize * 1.8, 1);
     const expectedPoster = w < 890 ? expectedNarration : Math.min(720, (expectedNarration - 32) * .6);
     const expectedPreview = w <= 480 ? 82 : w < 890 ? 105 : w < 1024 ? 116 : Math.max(116, Math.min(140, .03125*w + 84));
@@ -307,9 +327,26 @@ test('feature article preserves all 13 chapters and the independent reading and 
     for (const width of state.previewWidths) expect(Math.abs(width - expectedPreview)).toBeLessThanOrEqual(1);
     expect(Math.abs(state.article.width - expected), 'article must use the approved fluid measure').toBeLessThanOrEqual(1);
     expect(Math.abs(state.article.left + state.article.right - state.contentLeft - state.contentRight), 'article must remain centered within the existing editorial frame').toBeLessThanOrEqual(1);
-    for (const rect of [...state.chapterRects, ...state.paragraphRects]) {
+    if (w >= 1024) {
+      expect(Math.abs(state.article.left - state.contentLeft), 'article starts on the shared desktop frame').toBeLessThanOrEqual(1);
+      expect(Math.abs(state.article.right - state.contentRight), 'article ends on the shared desktop frame').toBeLessThanOrEqual(1);
+      expect(Math.abs(state.article.left - state.narration.left), 'article and narration left edges align').toBeLessThanOrEqual(1);
+      expect(Math.abs(state.article.right - state.narration.right), 'article and narration right edges align').toBeLessThanOrEqual(1);
+    }
+    for (const rect of [...state.chapterRects, ...state.headingRects, ...state.paragraphRects]) {
       expect(Math.abs(rect.left - state.article.left), 'chapter heading and prose share left alignment').toBeLessThanOrEqual(1);
       expect(Math.abs(rect.right - state.article.right), 'chapter heading and prose share right alignment').toBeLessThanOrEqual(1);
+    }
+    for (const rect of state.ruleRects) {
+      expect(Math.abs(rect.left - state.article.left), 'copper chapter rule starts on the article edge').toBeLessThanOrEqual(1);
+      expect(Math.abs(rect.width - 50), 'preserve the established copper rule length').toBeLessThanOrEqual(1);
+    }
+    const expectedProseSize = w < 1024 ? state.fontSize : Math.max(18.88, Math.min(22, .0065*w + 12.224));
+    for (const rect of state.paragraphRects) {
+      expect(Math.abs(rect.width - expected), 'all prose fills the article frame').toBeLessThanOrEqual(1);
+      expect(Math.abs(rect.fontSize - expectedProseSize), 'desktop-only prose calibration').toBeLessThanOrEqual(.1);
+      expect(Math.abs(rect.lineHeight - rect.fontSize * 1.8), 'preserve 1.8 leading').toBeLessThanOrEqual(.1);
+      expect(rect.overflow, 'no clipped prose').toBeLessThanOrEqual(1);
     }
     expect(Math.abs(state.narration.width - expectedNarration), 'narration uses the multimedia frame').toBeLessThanOrEqual(1);
     expect(Math.abs(state.narration.left + state.narration.right - state.contentLeft - state.contentRight), 'narration utility remains centered').toBeLessThanOrEqual(1);
