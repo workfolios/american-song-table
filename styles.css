@@ -1650,3 +1650,31 @@ body:has(.archive-dialog[open]) { overflow: hidden; }
   .ast-media__title { font-size: 1.2rem; }
   .ast-media__actions { flex-direction: row; align-items: center; }
 }
+
+/* R04-A: usable widths, independent of the opening and its global cap.
+   Meet the existing 814px tablet frame at 1024px, then taper growth
+   through 1100px at 1280 and 1180px at 1440 to the 1240px ceiling. */
+@media (min-width: 1024px) {
+  .article-container, .ast-media__container, .issue-footer {
+    --spread-width: min(112.5vw - 338px, 50vw + 460px, 18.75vw + 910px, 1240px);
+    --preview-width: clamp(116px, 3.125vw + 84px, 140px);
+  }
+  .article-container, .ast-media__container {
+    max-width: calc(var(--spread-width) + 3rem);
+  }
+  .article-body { max-width: 820px; }
+  /* Narration is inside the reading column. Center it on the wider grid. */
+  .article-body > .ast-narration {
+    width: var(--spread-width);
+    max-width: none;
+    margin-inline: calc((100% - var(--spread-width)) / 2);
+  }
+  .ast-media__container > .ast-issue-width { max-width: none; }
+  .issue-footer .footer-container { width: var(--spread-width); }
+  .ast-recording-header, .ast-companion-cover {
+    grid-template-columns: var(--preview-width) minmax(0, 1fr);
+  }
+  .ast-editorial-spread {
+    grid-template-columns: minmax(0, min(720px, 60% - 1.2rem)) minmax(0, 1fr);
+  }
+}
