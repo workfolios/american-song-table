@@ -289,7 +289,7 @@ test('form processing, success, provider error, and network recovery states are 
   }
 
   await page.goto('/', {waitUntil: 'domcontentloaded'});
-  await page.locator('.ast-inquiry summary').click();
+  await page.locator('.footer-inquiry-link').click();
   await page.route(formUrl, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 150));
     await route.fulfill({status: 200, contentType: 'application/json', body: '{}'});
@@ -297,7 +297,7 @@ test('form processing, success, provider error, and network recovery states are 
   await completeForm();
   await page.locator('#contact-submit-btn').click();
   await expect(page.locator('#contact-submit-btn')).toBeDisabled();
-  await expect(page.locator('#contact-submit-btn')).toHaveText('Sending...');
+  await expect(page.locator('#contact-submit-btn')).toHaveText('Sending…');
   await expect(page.locator('#contact-status')).toContainText('submitted successfully');
   await expect(page.locator('#contact-submit-btn')).toBeEnabled();
 
@@ -322,3 +322,4 @@ test('form processing, success, provider error, and network recovery states are 
   await expect(page.locator('#contact-status')).toHaveClass(/form-status--error/);
   await expect(page.locator('#contact-submit-btn')).toBeEnabled();
 });
+
