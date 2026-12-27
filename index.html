@@ -442,7 +442,7 @@
       dialog.addEventListener('close', () => {
         if (location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search + (ownsHash ? previousHash : ''));
         ownsHash = false;
-        opener.focus({preventScroll: true});
+        opener.focus();
       });
       window.addEventListener('hashchange', () => {
         if (location.hash === '#contact') openInquiry();
@@ -468,7 +468,6 @@
         pending = true;
         submit.disabled = true;
         submit.textContent = 'Sending…';
-        form.setAttribute('aria-busy', 'true');
         setStatus('Sending your inquiry…');
         const data = new FormData(form);
         try {
@@ -487,7 +486,6 @@
           pending = false;
           submit.disabled = false;
           submit.textContent = 'Submit Inquiry';
-          form.removeAttribute('aria-busy');
         }
       });
     })();

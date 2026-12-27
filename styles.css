@@ -1178,6 +1178,7 @@ input:focus-visible {
   overscroll-behavior: contain;
   background: #111926;
   border: 1px solid #747985;
+  border-top: 2px solid var(--color-editorial-copper);
   border-radius: 8px;
   color: var(--color-editorial-ivory);
   font: 400 16px/1.5 var(--font-sans);
@@ -1254,7 +1255,7 @@ body:has(.archive-dialog[open]) { overflow: hidden; }
 }
 .archive-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #454c58; }
 .archive-dialog .form-status { color: var(--color-weathered-parchment); font-size: .875rem; overflow-wrap: anywhere; }
-.archive-dialog .form-status:empty { display: none; }
+.archive-dialog .form-status:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .archive-dialog .form-status--error { color: #f3aaa9; }
 @media (max-width: 600px) {
   .archive-dialog .form-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
