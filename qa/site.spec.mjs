@@ -223,7 +223,7 @@ test('WCAG A/AA accessibility regressions are blocked', async ({page}, testInfo)
   expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
 });
 
-test('feature article preserves all 13 chapters and the expanded desktop reading measure', async ({page}, testInfo) => {
+test('feature article preserves all 13 chapters and the independent reading and multimedia measures', async ({page}, testInfo) => {
   await page.goto('/', {waitUntil: 'networkidle'});
   await page.evaluate(() => document.fonts?.ready);
 
@@ -241,6 +241,8 @@ test('feature article preserves all 13 chapters and the expanded desktop reading
       {width: 1262, height: 900},
       {width: 1280, height: 900},
       {width: 1792, height: 900},
+      {width: 1920, height: 1080},
+      {width: 320, height: 800},
       {width: 390, height: 844},
     );
   }
@@ -279,8 +281,18 @@ test('feature article preserves all 13 chapters and the expanded desktop reading
       };
     });
     const available = state.contentRight - state.contentLeft;
-    const expected = Math.min(available, Math.max(680, state.viewportWidth - 210));
-    const expectedNarration = expected;
+    const w = state.viewportWidth;
+    const expectedNarration = w < 1024 ? Math.min(available, Math.max(680, w - 210))
+      : Math.min(1.125*w - 338, .5*w + 460, .1875*w + 910, 1240);
+    const expected = Math.min(expectedNarration, 820);
+    const targets = {1024:814, 1280:1100, 1440:1180, 1792:1240, 1920:1240};
+    if (targets[w]) {
+      for (const selector of ['.ast-media__container > .ast-issue-width', '.ast-companions', '.issue-footer .footer-container']) {
+        const box = await page.locator(selector).boundingBox();
+        expect(Math.abs(box.width - targets[w])).toBeLessThanOrEqual(1);
+        expect(Math.abs(box.x - (state.clientWidth - targets[w])/2)).toBeLessThanOrEqual(1);
+      }
+    }
     expect(state.chapterCount, 'all 13 chapters must remain present').toBe(13);
     expect(state.paragraphRects.length, 'chapter prose must remain present').toBeGreaterThan(13);
     expect(Math.abs(state.article.width - expected), 'article must use the approved fluid measure').toBeLessThanOrEqual(1);
@@ -289,7 +301,7 @@ test('feature article preserves all 13 chapters and the expanded desktop reading
       expect(Math.abs(rect.left - state.article.left), 'chapter heading and prose share left alignment').toBeLessThanOrEqual(1);
       expect(Math.abs(rect.right - state.article.right), 'chapter heading and prose share right alignment').toBeLessThanOrEqual(1);
     }
-    expect(Math.abs(state.narration.width - expectedNarration), 'narration spread aligns with the approved article measure').toBeLessThanOrEqual(1);
+    expect(Math.abs(state.narration.width - expectedNarration), 'narration uses the multimedia frame').toBeLessThanOrEqual(1);
     expect(Math.abs(state.narration.left + state.narration.right - state.contentLeft - state.contentRight), 'narration utility remains centered').toBeLessThanOrEqual(1);
     expect(state.fontFamily).toContain('Playfair Display');
     expect(Math.abs(state.fontSize - (viewport.width <= 768 ? 17.6 : 18.88))).toBeLessThanOrEqual(0.1);
