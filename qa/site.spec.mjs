@@ -278,6 +278,9 @@ test('feature article preserves all 13 chapters and the independent reading and 
         chapterCount: chapterRects.length,
         fontFamily: getComputedStyle(body).fontFamily,
         fontSize: parseFloat(getComputedStyle(body).fontSize),
+        lineHeight: parseFloat(getComputedStyle(body).lineHeight),
+        posterWidths: [...document.querySelectorAll('.ast-video-poster')].map(el => el.getBoundingClientRect().width),
+        previewWidths: [...document.querySelectorAll('.ast-album-art,.ast-print-preview')].map(el => el.getBoundingClientRect().width),
       };
     });
     const available = state.contentRight - state.contentLeft;
@@ -294,7 +297,14 @@ test('feature article preserves all 13 chapters and the independent reading and 
       }
     }
     expect(state.chapterCount, 'all 13 chapters must remain present').toBe(13);
-    expect(state.paragraphRects.length, 'chapter prose must remain present').toBeGreaterThan(13);
+    expect(state.paragraphRects.length, 'all 24 prose paragraphs must remain present').toBe(24);
+    expect(state.lineHeight).toBeCloseTo(state.fontSize * 1.8, 1);
+    const expectedPoster = w < 890 ? expectedNarration : Math.min(720, (expectedNarration - 32) * .6);
+    const expectedPreview = w <= 480 ? 82 : w < 890 ? 105 : w < 1024 ? 116 : Math.max(116, Math.min(140, .03125*w + 84));
+    expect(state.posterWidths).toHaveLength(2);
+    expect(state.previewWidths).toHaveLength(4);
+    for (const width of state.posterWidths) expect(Math.abs(width - expectedPoster)).toBeLessThanOrEqual(1);
+    for (const width of state.previewWidths) expect(Math.abs(width - expectedPreview)).toBeLessThanOrEqual(1);
     expect(Math.abs(state.article.width - expected), 'article must use the approved fluid measure').toBeLessThanOrEqual(1);
     expect(Math.abs(state.article.left + state.article.right - state.contentLeft - state.contentRight), 'article must remain centered within the existing editorial frame').toBeLessThanOrEqual(1);
     for (const rect of [...state.chapterRects, ...state.paragraphRects]) {
