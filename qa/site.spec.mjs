@@ -506,6 +506,7 @@ test('R03 shared editorial footer preserves the brand geometry, aligned layout a
     if (viewport.width>=360) expect(geometry.dedication.left).toBeGreaterThan(geometry.mark.right);
     measurements.push({viewport,...geometry});
     if (viewport===initial || [320,1024].includes(viewport.width)) {
+      await page.evaluate(() => document.activeElement?.blur());
       await footer.scrollIntoViewIfNeeded();
       const prefix = `${testInfo.project.name}-r03-${viewport.width}`;
       await footer.screenshot({path:evidencePath('screenshots', prefix+'-option-B.png'), animations:'disabled'});
@@ -528,6 +529,8 @@ test('R03 shared editorial footer preserves the brand geometry, aligned layout a
         expect(dialogGeometry.top).toBeGreaterThanOrEqual(0);
         expect(dialogGeometry.bottom).toBeLessThanOrEqual(viewport.height+1);
         expect(dialogGeometry.scrollWidth).toBeLessThanOrEqual(dialogGeometry.clientWidth+1);
+        await page.locator('#contact-submit-btn').scrollIntoViewIfNeeded();
+        await expect(page.locator('#contact-submit-btn')).toBeInViewport();
         await page.keyboard.press('Escape');
         await expect(page.locator('#contact')).not.toBeVisible();
       }

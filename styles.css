@@ -1261,6 +1261,10 @@ body:has(.archive-dialog[open]) { overflow: hidden; }
   .archive-dialog .form-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .archive-dialog__actions { flex-wrap: wrap; }
 }
+@media (max-width: 359px) {
+  .archive-dialog .premium-form, .archive-dialog .form-row { gap: 10px; }
+  .archive-dialog #contact-intro { margin-bottom: 14px; padding-bottom: 12px; }
+}
 
 /* ---------------------------------------------------- */
 /* 20.0 ISSUE FOOTER — R03 SHARED EDITORIAL IMPRINT       */
@@ -1392,6 +1396,10 @@ body:has(.archive-dialog[open]) { overflow: hidden; }
 }
 @media (min-width: 890px) {
   .issue-footer .footer-container { width: min(calc(var(--container-max-width) - 48px), calc(100% - 48px), calc(100vw - 210px)); }
+}
+@media (min-width: 1024px) and (max-width: 1111px) {
+  .issue-footer .footer-utility-links { gap: 8px; }
+  .issue-footer .footer-utility-links a { gap: 6px; white-space: nowrap; }
 }
 @media (max-width: 1023px) {
   .issue-footer .footer-main {
