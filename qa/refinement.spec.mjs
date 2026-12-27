@@ -141,6 +141,8 @@ test('breakpoint boundaries and landscape orientation remain overflow-safe', asy
     ['compact-1279', 1279, 900],
     ['desktop-1280', 1280, 900],
     ['desktop-1440', 1440, 900],
+    ['desktop-1792', 1792, 900],
+    ['desktop-1920', 1920, 1080],
     ['landscape-844x390', 844, 390],
   ];
 
@@ -151,6 +153,7 @@ test('breakpoint boundaries and landscape orientation remain overflow-safe', asy
     await page.setViewportSize({width, height});
     await page.waitForTimeout(60);
 
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: 'instant'}));
     const state = await page.evaluate(() => {
       const root = document.documentElement;
       const hero = document.querySelector('.hero-container');
@@ -176,6 +179,15 @@ test('breakpoint boundaries and landscape orientation remain overflow-safe', asy
         subtitle: subtitle ? {left: subtitle.left, right: subtitle.right, top: subtitle.top, bottom: subtitle.bottom, width: subtitle.width} : null,
         headingFont,
         subtitleFont,
+        mastheadHeight: document.querySelector('.masthead').getBoundingClientRect().height,
+        navCount: document.querySelectorAll('nav.ast-quick-access').length,
+        navIntegrated: Boolean(hero?.querySelector('nav.ast-quick-access')),
+        navBottom: document.querySelector('.ast-quick-access').getBoundingClientRect().bottom + scrollY,
+        navPosition: getComputedStyle(document.querySelector('.ast-quick-access')).position,
+        navLinks: [...document.querySelectorAll('.ast-quick-access a')].map(a => ({
+          href: a.getAttribute('href'), height: a.getBoundingClientRect().height,
+          left: a.getBoundingClientRect().left, right: a.getBoundingClientRect().right
+        })),
         textBlockHeight: heroText?.height ?? null,
         portraitNaturalRatio: portraitElement?.naturalWidth && portraitElement?.naturalHeight
           ? portraitElement.naturalWidth / portraitElement.naturalHeight : null,
@@ -184,6 +196,21 @@ test('breakpoint boundaries and landscape orientation remain overflow-safe', asy
 
     expect(state.scrollWidth, `${name} should not overflow horizontally`).toBeLessThanOrEqual(state.clientWidth + 1);
     expect(state.titleVisible, `${name} should preserve the feature title`).toBe(true);
+    expect(state.navCount).toBe(1);
+    expect(state.navIntegrated).toBe(true);
+    expect(['static', 'relative']).toContain(state.navPosition);
+    expect(state.navLinks.map(link => link.href)).toEqual(['#visual-narration', '#feature-story', '#ast-media-heading']);
+    for (const link of state.navLinks) {
+      expect(link.height).toBeGreaterThanOrEqual(43.99);
+      expect(link.left).toBeGreaterThanOrEqual(0);
+      expect(link.right).toBeLessThanOrEqual(state.clientWidth + 1);
+    }
+    if (width >= 1280) {
+      expect(state.mastheadHeight).toBeGreaterThanOrEqual(280);
+      expect(state.mastheadHeight).toBeLessThanOrEqual(310);
+      expect(state.navBottom, 'desktop pathways should be visible in the first 900px').toBeLessThanOrEqual(900);
+    }
+    if (width <= 430) expect(state.navBottom).toBeLessThanOrEqual(height);
     gridColumns.set(name, state.heroColumns);
     heroPositions.set(name, {
       textLeft: state.heroText?.left,
@@ -235,10 +262,12 @@ test('breakpoint boundaries and landscape orientation remain overflow-safe', asy
         `${name} text block should counterbalance the visible silhouette`)
         .toBeGreaterThanOrEqual(0.64);
       expect(state.subtitle.width, `${name} subtitle should retain a deliberate multiline measure`)
-        .toBeLessThanOrEqual(width <= 1023 ? 246 : 376);
+        .toBeLessThanOrEqual(width <= 1023 ? 246 : width <= 1111 ? 376 : 421);
 
       if (width >= 1024 && width <= 1279) {
-        const expectedTextMeasure = Math.max(245, Math.min(375, width * 0.5078 - 275));
+        const expectedTextMeasure = width <= 1111
+          ? Math.max(245, Math.min(375, width * 0.5078 - 275))
+          : Math.max(290, Math.min(420, width * .7738 - 570));
         expect(state.subtitle.width, `${name} subtitle measure should bridge tablet to desktop smoothly`)
           .toBeLessThanOrEqual(expectedTextMeasure + 1);
       }
