@@ -310,124 +310,7 @@
       </div>
     </section>
 
-    <!-- 6.0 PREMIUM INQUIRY & ARCHIVES PORTAL -->
-    <section class="contact-section" id="contact">
-      <div class="container contact-container">
-        <div class="contact-divider" aria-hidden="true"></div>
-        <div class="contact-wrapper">
-          <details class="ast-inquiry">
-            <summary><span class="contact-title" id="contact-title">Archive Inquiry</span></summary>
-            <p class="ast-inquiry__intro">Questions about media access, the archive, or editorial submissions are welcome.</p>
-          <form id="contact-form" class="premium-form" action="https://formspree.io/f/mrenokqv" method="POST">
-            <div class="form-row">
-              <div class="form-group" id="contact-name-group">
-                <label for="contact-name" class="form-label">Name</label>
-                <input type="text" id="contact-name" name="name" class="form-input" required placeholder="Your full name">
-              </div>
-              
-              <div class="form-group" id="contact-email-group">
-                <label for="contact-email" class="form-label">Email Address</label>
-                <input type="email" id="contact-email" name="email" class="form-input" required placeholder="email@domain.com">
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group" id="contact-org-group">
-                <label for="contact-org" class="form-label">Organization / Affiliation (optional)</label>
-                <input type="text" id="contact-org" name="organization" class="form-input" placeholder="If applicable">
-              </div>
-
-              <div class="form-group" id="contact-type-group">
-                <label for="contact-type" class="form-label">Inquiry Purpose</label>
-                <select id="contact-type" name="type" class="form-select" required>
-                  <option value="" disabled selected>Select inquiry purpose</option>
-                  <option value="Media Access or Download Question">Media Access or Download Question</option>
-                  <option value="Article Submission Proposal">Article Submission Proposal</option>
-                  <option value="Archive Retrieval Request">Archive Retrieval Request</option>
-                  <option value="General Inquiry">General Inquiry</option>
-                </select>
-              </div>
-            </div>
-            
-            <div class="form-group" id="contact-msg-group">
-              <label for="contact-msg" class="form-label">Message</label>
-              <textarea id="contact-msg" name="message" class="form-textarea" required placeholder="How can we help?"></textarea>
-            </div>
-            
-            <button type="submit" id="contact-submit-btn" class="btn-submit">Submit</button>
-            <div id="contact-status" class="form-status" aria-live="polite"></div>
-          </form>
-          </details>
-        </div>
-      </div>
-    </section>
-
   </main>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const contactForm = document.getElementById('contact-form');
-      const contactStatus = document.getElementById('contact-status');
-      
-      if (contactForm) {
-        contactForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          
-          const submitBtn = contactForm.querySelector('button[type="submit"]');
-          const originalBtnText = submitBtn ? submitBtn.textContent : 'Submit';
-          
-          if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Sending...';
-          }
-          if (contactStatus) {
-            contactStatus.textContent = '';
-            contactStatus.className = 'form-status';
-          }
-
-          const formData = new FormData(contactForm);
-
-          try {
-            const response = await fetch('https://formspree.io/f/mrenokqv', {
-              method: 'POST',
-              body: formData,
-              headers: {
-                'Accept': 'application/json'
-              }
-            });
-
-            if (response.ok) {
-              contactForm.reset();
-              if (contactStatus) {
-                contactStatus.textContent = 'Thank you! Your inquiry has been submitted successfully.';
-                contactStatus.className = 'form-status form-status--success';
-              }
-            } else {
-              const data = await response.json().catch(() => ({}));
-              let errorMsg = 'Oops! There was a problem submitting your form. Please try again.';
-              if (data.errors && data.errors.length) {
-                errorMsg = data.errors.map(err => err.message).join(', ');
-              }
-              if (contactStatus) {
-                contactStatus.textContent = errorMsg;
-                contactStatus.className = 'form-status form-status--error';
-              }
-            }
-          } catch (err) {
-            if (contactStatus) {
-              contactStatus.textContent = 'Network error. Please check your connection and try again.';
-              contactStatus.className = 'form-status form-status--error';
-            }
-          } finally {
-            if (submitBtn) {
-              submitBtn.disabled = false;
-              submitBtn.textContent = originalBtnText;
-            }
-          }
-        });
-      }
-    });
-  </script>
 
   <!-- issue footer — 4B symbol-led editorial imprint -->
   <footer class="issue-footer">
@@ -435,7 +318,7 @@
       <div class="footer-main">
         <div class="footer-imprint">
           <img class="footer-mark"
-               src="assets/images/editorial/american-song-table-youtube-profile.png"
+               src="assets/images/editorial/american-song-table-footer-mark-ivory.svg"
                alt="American Song Table"
                width="1254" height="1254" loading="lazy" decoding="async">
           <p class="footer-dedication"><em>Dedicated to exploring and preserving the human stories and cultural memories carried through song</em></p>
@@ -449,7 +332,7 @@
             </span>
             <span class="footer-arrow" aria-hidden="true">→</span>
           </a>
-          <a class="footer-inquiry-link" href="#contact">
+          <a class="footer-inquiry-link" href="#contact" aria-haspopup="dialog">
             <span>Archive Inquiry</span>
             <span class="footer-arrow" aria-hidden="true">→</span>
           </a>
@@ -473,20 +356,141 @@
     </div>
   </footer>
 
+  <!-- R03: a single footer entry point for the existing archive inquiry. -->
+  <dialog id="contact" class="archive-dialog" aria-labelledby="contact-title" aria-describedby="contact-intro">
+    <div class="archive-dialog__header">
+      <h2 id="contact-title" tabindex="-1" autofocus>Archive Inquiry</h2>
+      <button class="archive-dialog__close" type="button" data-inquiry-close aria-label="Close archive inquiry">×</button>
+    </div>
+    <p id="contact-intro">Send a publication, media access, archive retrieval or accessibility inquiry to American Song Table.</p>
+    <form id="contact-form" class="premium-form" action="https://formspree.io/f/mrenokqv" method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="contact-name">Name *</label>
+          <input type="text" id="contact-name" name="name" required autocomplete="name" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label for="contact-email">Email Address *</label>
+          <input type="email" id="contact-email" name="email" required autocomplete="email" placeholder="email@domain.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="contact-org">Organization / Affiliation</label>
+          <input type="text" id="contact-org" name="organization" autocomplete="organization" placeholder="Optional">
+        </div>
+        <div class="form-group">
+          <label for="contact-issue">Archived Issue</label>
+          <select id="contact-issue" name="archived_issue">
+            <option value="Summer 2026">Summer 2026</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="contact-type">Inquiry Type *</label>
+        <select id="contact-type" name="type" required>
+          <option value="" disabled selected>Select an inquiry type</option>
+          <option value="Media Access or Download Question">Media Access or Download Question</option>
+          <option value="Article Submission Proposal">Article Submission Proposal</option>
+          <option value="Archive Retrieval Request">Archive Retrieval Request</option>
+          <option value="General Inquiry">General Inquiry</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="contact-msg">Message *</label>
+        <textarea id="contact-msg" name="message" required placeholder="Write your inquiry…"></textarea>
+      </div>
+      <div id="contact-status" class="form-status" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="archive-dialog__actions">
+        <button type="button" class="archive-dialog__cancel" data-inquiry-close>Cancel</button>
+        <button type="submit" id="contact-submit-btn">Submit Inquiry</button>
+      </div>
+    </form>
+  </dialog>
   <script>
-    // R02: the footer opens the existing inquiry disclosure in place.
-    // Keep the real fragment link as the no-script and modified-click fallback.
-    document.querySelector('.issue-footer .footer-inquiry-link')?.addEventListener('click', (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const inquiry = document.querySelector('#contact details.ast-inquiry');
-      const summary = inquiry?.querySelector('summary');
-      if (!inquiry || !summary) return;
-      event.preventDefault();
-      inquiry.open = true;
-      if (location.hash !== '#contact') history.pushState(null, '', '#contact');
-      summary.focus({preventScroll: true});
-      summary.scrollIntoView({block: 'center', behavior: 'auto'});
-    });
+    (() => {
+      const dialog = document.getElementById('contact');
+      const opener = document.querySelector('.footer-inquiry-link');
+      const title = document.getElementById('contact-title');
+      const form = document.getElementById('contact-form');
+      const status = document.getElementById('contact-status');
+      const submit = document.getElementById('contact-submit-btn');
+      let previousHash = '';
+      let ownsHash = false;
+      let pending = false;
+      const setStatus = (message, kind = '') => {
+        status.textContent = message;
+        status.className = 'form-status' + (kind ? ' form-status--' + kind : '');
+      };
+      function openInquiry(fromLink = false) {
+        if (dialog.open) return;
+        if (fromLink) {
+          previousHash = location.hash;
+          ownsHash = location.hash !== '#contact';
+          if (ownsHash) history.pushState(null, '', '#contact');
+        }
+        dialog.showModal();
+        title.focus({preventScroll: true});
+        dialog.scrollTop = 0;
+      }
+      opener.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openInquiry(true);
+      });
+      dialog.querySelectorAll('[data-inquiry-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
+      dialog.addEventListener('close', () => {
+        if (location.hash === '#contact') history.replaceState(null, '', location.pathname + location.search + (ownsHash ? previousHash : ''));
+        ownsHash = false;
+        opener.focus({preventScroll: true});
+      });
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#contact') openInquiry();
+        else if (dialog.open) dialog.close();
+      });
+      if (location.hash === '#contact') openInquiry();
+      dialog.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        const controls = [...dialog.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]')];
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === title)) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault(); first.focus();
+        }
+      });
+      form.addEventListener('invalid', () => {
+        setStatus('Please complete the required fields and enter a valid email address.', 'error');
+      }, true);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (pending) return;
+        pending = true;
+        submit.disabled = true;
+        submit.textContent = 'Sending…';
+        form.setAttribute('aria-busy', 'true');
+        setStatus('Sending your inquiry…');
+        const data = new FormData(form);
+        try {
+          const response = await fetch(form.action, {method: 'POST', body: data, headers: {'Accept': 'application/json'}});
+          if (response.ok) {
+            form.reset();
+            setStatus('Thank you! Your inquiry has been submitted successfully.', 'success');
+          } else {
+            const body = await response.json().catch(() => ({}));
+            const errors = Array.isArray(body.errors) ? body.errors.map(error => error.message).filter(Boolean) : [];
+            setStatus(errors.length ? errors.join(', ') : 'Your inquiry could not be submitted. Please try again.', 'error');
+          }
+        } catch {
+          setStatus('Network error. Please check your connection and try again.', 'error');
+        } finally {
+          pending = false;
+          submit.disabled = false;
+          submit.textContent = 'Submit Inquiry';
+          form.removeAttribute('aria-busy');
+        }
+      });
+    })();
   </script>
 
 </body>

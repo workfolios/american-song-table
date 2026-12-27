@@ -1053,7 +1053,7 @@ input:focus-visible {
 
 .ast-media {
   background-color: var(--color-page-bg);
-  padding: 0 0 clamp(3.5rem, 7vw, 5.5rem);
+  padding: 0 0 clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .ast-media__container {
@@ -1166,187 +1166,103 @@ input:focus-visible {
   outline-offset: 4px;
 }
 
-/* ---------------------------------------------------- */
-/* 12.0 PREMIUM INQUIRY & ARCHIVES PORTAL */
-/* ---------------------------------------------------- */
-.contact-section {
-  padding: clamp(3rem, 5vw, 4rem) 0;
-  background-color: var(--color-page-bg);
-}
-
-.contact-container {
-  max-width: var(--container-max-width);
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-.contact-divider {
-  height: 1px;
-  background-color: var(--color-border-subtle);
-  width: 100%;
-  margin-bottom: 3rem;
-}
-
-.contact-wrapper {
-  max-width: 728px;
-  margin: 0 auto;
-}
-
-.contact-title {
-  font-family: var(--font-serif);
-  font-size: 1.85rem;
-  font-weight: 400;
+/* R03 — archive inquiry dialog; native modal top layer and scoped controls. */
+.archive-dialog {
+  box-sizing: border-box;
+  width: min(680px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(16px, 3vw, 28px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #111926;
+  border: 1px solid #747985;
+  border-radius: 8px;
   color: var(--color-editorial-ivory);
-  margin: 0 0 2rem;
-  letter-spacing: -0.01em;
-  border-bottom: 1px solid var(--color-border-subtle);
-  padding-bottom: 1rem;
+  font: 400 16px/1.5 var(--font-sans);
+  color-scheme: dark;
 }
-
-.premium-form {
+.archive-dialog:not([open]) { display: none; }
+.archive-dialog::backdrop { background: rgba(2, 8, 20, .82); }
+body:has(.archive-dialog[open]) { overflow: hidden; }
+.archive-dialog__header {
   display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.75rem;
+.archive-dialog h2 {
+  color: var(--color-editorial-ivory);
+  font: 400 1.65rem/1.25 var(--font-serif);
+  margin: 0;
 }
-
-@media (min-width: 640px) {
-  .form-row {
-    grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-  }
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  position: relative;
-}
-
-.form-label {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 600;
+.archive-dialog h2:focus { outline: none; }
+.archive-dialog #contact-intro {
   color: var(--color-weathered-parchment);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  transition: color 0.25s ease;
+  font-size: .875rem;
+  margin: 6px 0 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #454c58;
 }
-
-.form-group:focus-within .form-label {
-  color: var(--color-editorial-orange);
-}
-
-.form-input,
-.form-textarea,
-.form-select {
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  color: var(--color-editorial-ivory);
-  background-color: transparent;
-  border-top: none;
-  border-left: none;
-  border-right: none;
-  border-bottom: 1px solid rgba(242, 238, 232, 0.15);
-  border-radius: 0;
-  padding: 0.75rem 0;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  outline: none;
+.archive-dialog .premium-form { display: grid; gap: 14px; }
+.archive-dialog .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.archive-dialog .form-group { display: grid; gap: 5px; min-width: 0; }
+.archive-dialog label { font-size: .875rem; font-weight: 500; color: var(--color-editorial-ivory); }
+.archive-dialog input, .archive-dialog select, .archive-dialog textarea {
+  box-sizing: border-box;
   width: 100%;
-}
-
-.form-select {
-  cursor: pointer;
-  appearance: none;
-  background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23E6D5BB%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.5rem center;
-  background-size: 0.65rem auto;
-  padding-right: 1.5rem;
-}
-
-.form-select option {
-  background-color: var(--color-page-bg);
-  color: var(--color-editorial-ivory);
-}
-
-.form-input:hover,
-.form-textarea:hover,
-.form-select:hover {
-  border-bottom-color: rgba(242, 238, 232, 0.35);
-}
-
-.form-textarea {
-  min-height: 120px;
-  resize: vertical;
-}
-
-.form-input::placeholder,
-.form-textarea::placeholder {
-  color: rgba(230, 213, 187, 0.25);
-}
-
-.form-input:focus,
-.form-textarea:focus,
-.form-select:focus {
-  border-bottom-color: var(--color-editorial-orange);
-}
-
-/* Primary CTA styling for the form submit button */
-.btn-submit {
-  align-self: flex-start;
-  background-color: var(--color-editorial-ivory);
-  color: var(--color-page-bg);
-  border: 1px solid var(--color-editorial-ivory);
-  padding: 0.85rem 2.25rem;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-radius: 0;
+  min-width: 0;
   min-height: 44px;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  margin-top: 0.5rem;
-}
-
-.btn-submit:hover,
-.btn-submit:focus-visible {
-  background-color: transparent;
-  border-color: var(--color-editorial-orange);
+  background: #101825;
   color: var(--color-editorial-ivory);
-  outline: none;
+  border: 1px solid #838894;
+  border-radius: 4px;
+  padding: 9px 11px;
+  font: 400 1rem/1.35 var(--font-sans);
 }
-
-.btn-submit:active {
-  transform: scale(0.98) translateY(1px);
+.archive-dialog input::placeholder, .archive-dialog textarea::placeholder, .archive-dialog select:invalid { color: #bcc1cb; opacity: 1; }
+.archive-dialog textarea { min-height: 94px; resize: vertical; }
+.archive-dialog button {
+  min-height: 44px;
+  border-radius: 4px;
+  padding: 9px 14px;
+  border: 1px solid #838894;
+  background: transparent;
+  color: var(--color-editorial-ivory);
+  font: 500 .875rem/1.4 var(--font-sans);
+  cursor: pointer;
 }
-
-.form-status {
-  margin-top: 1rem;
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-  line-height: 1.5;
-  transition: opacity 0.3s ease;
-}
-
-.form-status--success {
+.archive-dialog .archive-dialog__close {
+  min-width: 44px;
+  font-size: 1.5rem;
+  border-color: transparent;
+  padding: 0;
   color: var(--color-weathered-parchment);
 }
-
-.form-status--error {
-  color: #e57373;
+.archive-dialog #contact-submit-btn {
+  color: var(--color-page-bg);
+  background: var(--color-weathered-parchment);
+  border-color: var(--color-weathered-parchment);
+  font-weight: 600;
+}
+.archive-dialog #contact-submit-btn:disabled { cursor: wait; opacity: .65; }
+.archive-dialog button:not(:disabled):hover { text-decoration: underline; text-underline-offset: 3px; }
+.archive-dialog :is(button,input,select,textarea):focus-visible {
+  outline: 2px solid var(--color-weathered-parchment);
+  outline-offset: 3px;
+}
+.archive-dialog__actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid #454c58; }
+.archive-dialog .form-status { color: var(--color-weathered-parchment); font-size: .875rem; overflow-wrap: anywhere; }
+.archive-dialog .form-status:empty { display: none; }
+.archive-dialog .form-status--error { color: #f3aaa9; }
+@media (max-width: 600px) {
+  .archive-dialog .form-row { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .archive-dialog__actions { flex-wrap: wrap; }
 }
 
 /* ---------------------------------------------------- */
-/* 20.0 ISSUE FOOTER — R02 SHARED EDITORIAL IMPRINT       */
+/* 20.0 ISSUE FOOTER — R03 SHARED EDITORIAL IMPRINT       */
 /* ---------------------------------------------------- */
 .issue-footer {
   padding: 0;
@@ -1355,7 +1271,7 @@ input:focus-visible {
   color: var(--color-editorial-ivory);
 }
 .issue-footer .footer-container {
-  width: min(var(--container-max-width), calc(100% - 48px));
+  width: min(680px, calc(100% - 48px));
   margin-inline: auto;
 }
 .issue-footer .footer-main {
@@ -1376,9 +1292,7 @@ input:focus-visible {
   flex: 0 0 126px;
   width: 126px;
   height: 126px;
-  border: 1px solid rgba(242, 238, 232, .28);
-  border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .issue-footer .footer-dedication {
   max-width: 430px;
@@ -1475,13 +1389,16 @@ input:focus-visible {
 .issue-footer .footer-up-arrow {
   font: 400 21px/1 var(--font-sans);
 }
-@media (max-width: 889px) {
+@media (min-width: 890px) {
+  .issue-footer .footer-container { width: min(calc(var(--container-max-width) - 48px), calc(100% - 48px), calc(100vw - 210px)); }
+}
+@media (max-width: 1023px) {
   .issue-footer .footer-main {
     display: block;
     padding-block: 0;
   }
   .issue-footer .footer-imprint {
-    padding: 32px 0 28px;
+    padding: 26px 0 22px;
     gap: 16px;
   }
   .issue-footer .footer-mark {
@@ -1705,44 +1622,6 @@ input:focus-visible {
 .ast-companion-lead .ast-media__supporting { color: var(--color-text-secondary); margin-top: 0; }
 .ast-companion-lead .ast-media__pdf-set,
 .ast-companion-lead .ast-media__mobile-set { max-width: 100%; }
-.contact-section { padding-top: 1.5rem; }
-.contact-divider { margin-bottom: 1.5rem; }
-.contact-wrapper { max-width: 680px; }
-.ast-inquiry summary {
-  cursor: pointer;
-  color: var(--color-editorial-ivory);
-  min-height: 44px;
-  padding: .6rem 0;
-  font-family: var(--font-serif);
-  list-style-position: outside;
-  margin-left: 1.25rem;
-}
-.ast-inquiry summary:focus-visible,
-.ast-inquiry .form-select:focus-visible,
-.ast-inquiry .form-textarea:focus-visible {
-  outline: 2px solid var(--color-weathered-parchment);
-  outline-offset: 4px;
-}
-.ast-inquiry .contact-title {
-  display: inline;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 1.5rem;
-}
-.ast-inquiry__intro { color: var(--color-text-secondary); font-size: 1rem; margin: .5rem 0 1.5rem; }
-.ast-inquiry .premium-form, .ast-inquiry .form-row { gap: 1.25rem; }
-.ast-inquiry .form-row > * { min-width: 0; }
-.ast-inquiry .form-label { letter-spacing: .065em; }
-.ast-inquiry .form-input, .ast-inquiry .form-select, .ast-inquiry .form-textarea {
-  min-height: 44px;
-  border-bottom-color: rgba(242, 238, 232, .44);
-}
-.ast-inquiry .form-input::placeholder, .ast-inquiry .form-textarea::placeholder,
-.ast-inquiry .form-select:invalid { color: var(--color-text-muted); opacity: 1; }
-.ast-inquiry .form-textarea { min-height: 100px; }
-.ast-inquiry .form-status:empty { display: none; }
-
 @media (min-width: 890px) {
   .ast-issue-width { max-width: min(100%, calc(100vw - 210px)); }
   .ast-editorial-spread { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem; }
@@ -1761,5 +1640,4 @@ input:focus-visible {
   .ast-recording-header, .ast-companion-cover { grid-template-columns: minmax(0, 82px) minmax(0, 1fr); gap: .9rem; }
   .ast-media__title { font-size: 1.2rem; }
   .ast-media__actions { flex-direction: row; align-items: center; }
-  .ast-inquiry .form-input, .ast-inquiry .form-select, .ast-inquiry .form-textarea { font-size: 1rem; }
 }

@@ -127,11 +127,11 @@ test('approved styling renders and the page does not fall back to unstyled HTML'
   await mediaSection.scrollIntoViewIfNeeded();
   await mediaSection.screenshot({path: evidencePath('screenshots', `${projectName}-media.png`)});
 
-  const contactSection = page.locator('.contact-section');
-  await contactSection.scrollIntoViewIfNeeded();
-  await contactSection.screenshot({path: evidencePath('screenshots', `${projectName}-contact.png`)});
-  await contactSection.locator('summary').click();
-  await contactSection.screenshot({path: evidencePath('screenshots', `${projectName}-contact-expanded.png`)});
+  await page.locator('.footer-inquiry-link').click();
+  await expect(page.getByRole('dialog', {name:'Archive Inquiry'})).toBeVisible();
+  await page.screenshot({path: evidencePath('screenshots', `${projectName}-inquiry-modal.png`)});
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#contact')).not.toBeVisible();
 });
 
 test('publication downloads and mobile lead-sheet viewer are available', async ({page, request}, testInfo) => {
@@ -201,8 +201,13 @@ test('WCAG A/AA accessibility regressions are blocked', async ({page}, testInfo)
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
 
-  await page.locator('.ast-inquiry summary').click(); // Audit the full form, not only its collapsed disclosure.
+  // Audit the closed page and the opened modal separately.
   await page.addScriptTag({path: axePath});
+  const closed = await page.evaluate(async () => window.axe.run(document, {
+    runOnly: {type: 'tag', values: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
+  }));
+  expect(closed.violations, JSON.stringify(closed.violations, null, 2)).toEqual([]);
+  await page.locator('.footer-inquiry-link').click();
   const results = await page.evaluate(async () => window.axe.run(document, {
     runOnly: {
       type: 'tag',
@@ -376,9 +381,10 @@ test('R01 quick access, media routes, image proportions, responsive composition 
     expect(layout.starlightTop).toBeGreaterThan(layout.originalTop);
   }
   expect(layout.scrollWidth).toBeLessThanOrEqual(layout.clientWidth + 1);
-  const inquiry = page.locator('.ast-inquiry');
-  await expect(inquiry).not.toHaveAttribute('open', '');
-  await inquiry.locator('summary').click();
+  const inquiry = page.locator('#contact');
+  await expect(inquiry).not.toBeVisible();
+  await page.locator('.footer-inquiry-link').click();
+  await expect(inquiry).toBeVisible();
   await expect(page.locator('#contact-org')).toBeVisible();
   await expect(page.locator('#contact-org')).not.toHaveAttribute('required', '');
   await expect(page.locator('#contact-type')).toHaveValue('');
@@ -388,7 +394,7 @@ test('R01 quick access, media routes, image proportions, responsive composition 
   expect(await page.locator('#contact-type').evaluate(el => el.checkValidity())).toBe(true);
 });
 
-test('R02 shared editorial footer preserves the brand asset, responsive layout and archive navigation', async ({page, request}, testInfo) => {
+test('R03 shared editorial footer preserves the brand geometry, aligned layout and archive navigation', async ({page, request}, testInfo) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   const externalRequests = [];
   page.on('request', r => {
@@ -400,13 +406,21 @@ test('R02 shared editorial footer preserves the brand asset, responsive layout a
   await expect(footer).toHaveCount(1);
   const mark = footer.locator('.footer-mark');
   await expectImageLoaded(mark);
-  await expect(mark).toHaveAttribute('src', 'assets/images/editorial/american-song-table-youtube-profile.png');
+  await expect(mark).toHaveAttribute('src', 'assets/images/editorial/american-song-table-footer-mark-ivory.svg');
   expect(await mark.evaluate(el => [el.naturalWidth, el.naturalHeight])).toEqual([1254, 1254]);
   if (testInfo.project.name === 'chromium-desktop-1440') {
     const asset = await request.get(new URL(await mark.getAttribute('src'), page.url()).href);
     expect(asset.status()).toBe(200);
-    expect(asset.headers()['content-type']).toContain('image/png');
-    expect(createHash('sha256').update(await asset.body()).digest('hex')).toBe('e3ac9267495a4122a078749bacdc855a194a8c246cd1aa0d1008ba931e255443');
+    expect(asset.headers()['content-type']).toContain('image/svg+xml');
+    expect(createHash('sha256').update(await asset.body()).digest('hex')).toBe('9720b9682337d08fe3880be084f6af4338e575bd7036fd6f391b8a1f6cfe2aae');
+    for (const [name, hash] of [
+      ['american-song-table-youtube-profile.png','e3ac9267495a4122a078749bacdc855a194a8c246cd1aa0d1008ba931e255443'],
+      ['american-song-table-footer-mark-circle.svg','23123923ade3d77de0cacd009bda9f05d91622e678408e616baafe7d36f18929']
+    ]) {
+      const response = await request.get(new URL('assets/images/editorial/'+name, page.url()).href);
+      expect(response.status()).toBe(200);
+      expect(createHash('sha256').update(await response.body()).digest('hex')).toBe(hash);
+    }
   }
   const dedication = footer.locator('.footer-dedication em');
   await expect(dedication).toHaveText('Dedicated to exploring and preserving the human stories and cultural memories carried through song');
@@ -420,6 +434,8 @@ test('R02 shared editorial footer preserves the brand asset, responsive layout a
   await expect(footer).not.toContainText('Madison Ave');
   await expect(footer).not.toContainText('Fall 2026');
   await expect(footer.getByRole('link')).toHaveCount(4);
+  await expect(page.locator('.contact-section, .ast-inquiry')).toHaveCount(0);
+  await expect(page.getByRole('link', {name:'Archive Inquiry',exact:true})).toHaveCount(1);
   const issueLink = footer.locator('.footer-issue-link');
   const inquiryLink = footer.locator('.footer-inquiry-link');
   const channel = footer.getByRole('link', {name: 'YouTube Channel (opens in a new tab)', exact: true});
@@ -436,7 +452,7 @@ test('R02 shared editorial footer preserves the brand asset, responsive layout a
   const viewports = [initial];
   if (testInfo.project.name === 'chromium-desktop-1440') {
     viewports.push({width:320,height:800}, {width:359,height:800}, {width:360,height:800},
-      {width:889,height:900}, {width:890,height:900}, {width:1024,height:768});
+      {width:889,height:900}, {width:890,height:900}, {width:1023,height:768}, {width:1024,height:768});
   }
   const measurements = [];
   for (const viewport of viewports) {
@@ -452,7 +468,7 @@ test('R02 shared editorial footer preserves the brand asset, responsive layout a
       const elements = [...root.querySelectorAll('.footer-imprint, .footer-mark, .footer-dedication, .footer-archive, .footer-archive-heading, .footer-issue-copy, .footer-issue-story, .footer-copyright, .footer-utility-links, a')];
       return {width:innerWidth,
         docWidth:document.documentElement.clientWidth, docScrollWidth:document.documentElement.scrollWidth,
-        root:rect(root), imprint:rect(find('.footer-imprint')), archive:rect(find('.footer-archive')),
+        root:rect(root), container:rect(find('.footer-container')), media:rect(document.querySelector('.ast-media .ast-issue-width')), companions:rect(document.querySelector('.ast-companions')), imprint:rect(find('.footer-imprint')), archive:rect(find('.footer-archive')),
         mark:rect(logo), dedication:rect(find('.footer-dedication')),
         headingSize:parseFloat(getComputedStyle(find('.footer-archive-heading')).fontSize),
         issueSize:parseFloat(getComputedStyle(find('.footer-issue-season')).fontSize),
@@ -463,7 +479,12 @@ test('R02 shared editorial footer preserves the brand asset, responsive layout a
     });
     expect(geometry.docScrollWidth).toBeLessThanOrEqual(geometry.docWidth+1);
     expect(geometry.footerColor).toBe(geometry.pageColor);
-    expect(geometry.radius).toBe('50%');
+    expect(geometry.radius).toBe('0px');
+    expect(Math.abs(geometry.container.left-geometry.media.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.container.right-geometry.media.right)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.container.left-geometry.companions.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.container.right-geometry.companions.right)).toBeLessThanOrEqual(1);
+    expect(geometry.root.top-geometry.companions.bottom).toBeLessThanOrEqual(45);
     expect(Math.abs(geometry.mark.width-geometry.mark.height)).toBeLessThanOrEqual(1);
     expect(geometry.headingSize).toBeGreaterThan(geometry.issueSize);
     for (const r of geometry.active) expect(r.height).toBeGreaterThanOrEqual(44);
@@ -471,7 +492,7 @@ test('R02 shared editorial footer preserves the brand asset, responsive layout a
       expect(r.left).toBeGreaterThanOrEqual(geometry.root.left-1);
       expect(r.right).toBeLessThanOrEqual(geometry.root.right+1);
     }
-    if (viewport.width>=890) {
+    if (viewport.width>=1024) {
       expect(geometry.archive.left).toBeGreaterThanOrEqual(geometry.imprint.right-1);
       expect(geometry.mark.width).toBe(126);
     } else {
@@ -480,9 +501,32 @@ test('R02 shared editorial footer preserves the brand asset, responsive layout a
     }
     if (viewport.width>=360) expect(geometry.dedication.left).toBeGreaterThan(geometry.mark.right);
     measurements.push({viewport,...geometry});
-    if (viewport===initial || viewport.width===320) {
+    if (viewport===initial || [320,1024].includes(viewport.width)) {
       await footer.scrollIntoViewIfNeeded();
-      await footer.screenshot({path:evidencePath('screenshots', `${testInfo.project.name}-r02-footer-${viewport.width}.png`), animations:'disabled'});
+      const prefix = `${testInfo.project.name}-r03-${viewport.width}`;
+      await footer.screenshot({path:evidencePath('screenshots', prefix+'-option-B.png'), animations:'disabled'});
+      await page.evaluate(() => window.scrollTo(0,document.documentElement.scrollHeight));
+      await page.screenshot({path:evidencePath('screenshots', prefix+'-closure.png'), animations:'disabled'});
+      await mark.evaluate(el => {el.src='assets/images/editorial/american-song-table-footer-mark-circle.svg';});
+      await expectImageLoaded(mark);
+      await footer.screenshot({path:evidencePath('screenshots', prefix+'-option-A.png'), animations:'disabled'});
+      await mark.evaluate(el => {el.src='assets/images/editorial/american-song-table-footer-mark-ivory.svg';});
+      await expectImageLoaded(mark);
+      if (viewport.width===320 || viewport.width===1024) {
+        await inquiryLink.click();
+        await expect(page.locator('#contact')).toBeVisible();
+        await page.screenshot({path:evidencePath('screenshots', prefix+'-modal.png')});
+        const dialogGeometry = await page.locator('#contact').evaluate(el => {
+          const r=el.getBoundingClientRect(); return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth};
+        });
+        expect(dialogGeometry.left).toBeGreaterThanOrEqual(0);
+        expect(dialogGeometry.right).toBeLessThanOrEqual(viewport.width+1);
+        expect(dialogGeometry.top).toBeGreaterThanOrEqual(0);
+        expect(dialogGeometry.bottom).toBeLessThanOrEqual(viewport.height+1);
+        expect(dialogGeometry.scrollWidth).toBeLessThanOrEqual(dialogGeometry.clientWidth+1);
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#contact')).not.toBeVisible();
+      }
     }
   }
   await page.setViewportSize(initial);
@@ -505,16 +549,23 @@ test('R02 shared editorial footer preserves the brand asset, responsive layout a
     const r=el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight;
   })).toBe(true);
 
-  const inquiry = page.locator('#contact details.ast-inquiry');
+  const inquiry = page.locator('#contact');
   await expect(inquiry).not.toHaveAttribute('open', '');
   await inquiryLink.focus();
   await page.keyboard.press('Enter');
   await expect.poll(() => new URL(page.url()).hash).toBe('#contact');
   await expect(inquiry).toHaveAttribute('open','');
-  await expect(inquiry.locator('summary')).toBeFocused();
+  await expect(inquiry.locator('#contact-title')).toBeFocused();
   await expect(page.locator('#contact-form')).toBeVisible();
   await expect(page.locator('#contact-form')).toHaveAttribute('action', 'https://formspree.io/f/mrenokqv');
   await expect(page.locator('#contact-type')).toHaveValue('');
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#contact-submit-btn')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button',{name:'Close archive inquiry'})).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(inquiry).not.toBeVisible();
+  await expect(inquiryLink).toBeFocused();
   expect(externalRequests).toEqual([]);
 
   await back.focus();
@@ -522,4 +573,74 @@ test('R02 shared editorial footer preserves the brand asset, responsive layout a
   await expect.poll(() => new URL(page.url()).hash).toBe('#masthead');
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(2);
   expect(externalRequests).toEqual([]);
+});
+
+
+test('R03 inquiry preserves the endpoint, controls focus, validates and handles submission states without live messages', async ({page}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-desktop-1440', 'Submission-state simulation once; navigation and accessibility are covered in all projects');
+  const endpoint = 'https://formspree.io/f/mrenokqv';
+  let calls = 0;
+  let outcome = 'failure';
+  let releaseResponse;
+  await page.route(endpoint, async route => {
+    calls++;
+    expect(route.request().method()).toBe('POST');
+    const body=route.request().postData();
+    for (const [name,value] of [['name','QA Only'],['email','qa@example.invalid'],['organization','QA'],['archived_issue','Summer 2026'],['type','General Inquiry'],['message','Intercepted test only']]) {
+      expect(body).toContain('name="'+name+'"');
+      expect(body).toContain(value);
+    }
+    if (outcome==='network') return route.abort('failed');
+    if (outcome==='success') {
+      await new Promise(resolve => {releaseResponse=resolve;});
+      return route.fulfill({status:200, contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"ok":true}'});
+    }
+    return route.fulfill({status:422, contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'{"errors":[{"message":"Simulated validation error"}]}'});
+  });
+  await page.goto('/', {waitUntil:'networkidle'});
+  await page.locator('.footer-inquiry-link').click();
+  const dialog=page.locator('#contact');
+  const submit=dialog.locator('#contact-submit-btn');
+  const status=dialog.locator('#contact-status');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('#contact-issue')).toHaveValue('Summer 2026');
+  await expect(dialog.locator('#contact-issue option')).toHaveCount(1);
+  await submit.click();
+  await expect(status).toContainText('required fields');
+  expect(calls).toBe(0);
+  await dialog.locator('#contact-name').fill('QA Only');
+  await dialog.locator('#contact-email').fill('invalid-email');
+  await dialog.locator('#contact-org').fill('QA');
+  await dialog.locator('#contact-type').selectOption('General Inquiry');
+  await dialog.locator('#contact-msg').fill('Intercepted test only');
+  await submit.click();
+  expect(calls).toBe(0);
+  await dialog.locator('#contact-email').fill('qa@example.invalid');
+  await submit.click();
+  await expect(status).toContainText('Simulated validation error');
+  await expect(dialog.locator('#contact-msg')).toHaveValue('Intercepted test only');
+  outcome='network';
+  await submit.click();
+  await expect(status).toContainText('Network error');
+  await expect(dialog.locator('#contact-name')).toHaveValue('QA Only');
+  outcome='success';
+  await submit.click();
+  await expect(submit).toBeDisabled();
+  await expect(status).toContainText('Sending your inquiry');
+  await dialog.locator('#contact-form').evaluate(el => el.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+  await expect.poll(() => !!releaseResponse).toBe(true);
+  expect(calls).toBe(3);
+  releaseResponse();
+  await expect(status).toContainText('submitted successfully');
+  await expect(dialog.locator('#contact-name')).toHaveValue('');
+  await expect(dialog.locator('#contact-msg')).toHaveValue('');
+  await expect(submit).toBeEnabled();
+  await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator('.footer-inquiry-link')).toBeFocused();
+  await page.goto('/#contact', {waitUntil:'networkidle'});
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  expect(calls).toBe(3);
 });
