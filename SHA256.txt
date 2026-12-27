@@ -15,3 +15,5 @@ ccf7544c1da8a0d6f6a17f2af21ffe5e3f2db7c141af91931a7226e390a15e42  public/assets/
 d792fa1a31cb5438936643000e424d549b53469bb1b70f147c995adac7691250  public/assets/media/previews/summer-2026-cover.webp
 fc6167800803267155428d12056141b80eff08aabb58d2fa0153c96a40220aa7  public/assets/media/previews/visual-narration.webp
 e3ac9267495a4122a078749bacdc855a194a8c246cd1aa0d1008ba931e255443  public/assets/images/editorial/american-song-table-youtube-profile.png
+9720b9682337d08fe3880be084f6af4338e575bd7036fd6f391b8a1f6cfe2aae  public/assets/images/editorial/american-song-table-footer-mark-ivory.svg
+23123923ade3d77de0cacd009bda9f05d91622e678408e616baafe7d36f18929  public/assets/images/editorial/american-song-table-footer-mark-circle.svg
