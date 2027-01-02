@@ -2,7 +2,6 @@ d7b49bfe7aadd8fb44900d2da300f529f0409f9747956483a6b79617c1c0fa7c  assets/images/
 6c4fc6c4a447f5ba753cf542548435a1a975f57a2c0fb85b214b33a32da773d0  assets/images/editorial/american-song-table-masthead.png
 c780efd89fae44db7bcdccfdb6d25bb41383a1b3c5d76439664cf49ab3d410ce  assets/images/editorial/american-song-table-masthead.svg
 80aacebf664dca8e04e121565b330012cd78a911641b3afabbf3f72306efd48e  assets/images/editorial/karen-profile-editorial-final.png
-8ff177be64cd6b4960e487c778933044684a747601c494f8a2e254d2f81d78a8  public/assets/media/american-song-table-summer-2026.jpg
 f5ee90cac05eb3875a8f227a7329cb269cd1e69522610b7207725e2f16d7c00f  public/assets/media/audio/american-song-table-summer-2026-issue-article-narration.mp3
 f8b16dc631316b363ce294b399d3c7cd01680e6b00ac79f51b224f785a491512  public/assets/media/audio/the-room-beside-you-still-starlight-version.mp3
 4de2e4e4b1d181cea5148231b1f163e773c15a5b96c9c2ec533e4b97ed864fa1  public/assets/media/audio/the-room-beside-you.mp3
@@ -10,7 +9,6 @@ f8b16dc631316b363ce294b399d3c7cd01680e6b00ac79f51b224f785a491512  public/assets/
 4ab6c9b7dd4d23d1fb1873fde732f1c9846eb21450a26e9c79b85e34032d44ca  public/assets/media/previews/lake-byron.webp
 019e6fe906d2e8bf7ea4f48e7dff15a853b2a63488295bf34c7c01bcec09e059  public/assets/media/previews/original-recording.webp
 ccf7544c1da8a0d6f6a17f2af21ffe5e3f2db7c141af91931a7226e390a15e42  public/assets/media/previews/still-starlight.webp
-d792fa1a31cb5438936643000e424d549b53469bb1b70f147c995adac7691250  public/assets/media/previews/summer-2026-cover.webp
 fc6167800803267155428d12056141b80eff08aabb58d2fa0153c96a40220aa7  public/assets/media/previews/visual-narration.webp
 e3ac9267495a4122a078749bacdc855a194a8c246cd1aa0d1008ba931e255443  public/assets/images/editorial/american-song-table-youtube-profile.png
 9720b9682337d08fe3880be084f6af4338e575bd7036fd6f391b8a1f6cfe2aae  public/assets/images/editorial/american-song-table-footer-mark-ivory.svg
@@ -29,3 +27,5 @@ a0aa8acb2dde37f5708a135f8722597ffbf3400963add3dc031fa69c1f1eaad7  public/assets/
 75291127f866945d5a6a6a01b802574c1e60a572478a11ed0f3abeeddb6fa40d  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-6.jpg
 25aaa43ef6b932f73f1d1040692139b3e98c95cd1fb4cbf5582a29a899a2e419  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-6.webp
 2b99bfed8841b426309c2fb50a71bce4b769c06afb525b0f701de1855deee316  public/assets/downloads/lead-sheet/the-room-beside-you-lyric-lead-sheet.pdf
+fc6167800803267155428d12056141b80eff08aabb58d2fa0153c96a40220aa7  public/assets/media/previews/half-smile-grace-visual-narration-poster.webp
+4ab6c9b7dd4d23d1fb1873fde732f1c9846eb21450a26e9c79b85e34032d44ca  public/assets/media/previews/still-starlight-lake-byron-visualization-poster.webp

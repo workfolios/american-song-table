@@ -1841,3 +1841,57 @@ body:has(.archive-dialog[open]) { overflow: hidden; }
     gap: 4px;
   }
 }
+
+/* Issue navigation and article opening */
+.issue-nav { border-bottom: 1px solid var(--color-border-subtle); }
+.issue-nav .ast-quick-access {
+  display:flex; align-items:center; justify-content:center; gap:clamp(.8rem,3vw,3rem);
+  padding:.4rem 1rem;
+}
+.issue-nav a { text-decoration:none; }
+.issue-nav a:first-child { color:#f5e6c8; font-weight:600; }
+.issue-nav a:hover, .issue-nav a:focus-visible { text-decoration:underline; text-decoration-color:#b85b52; }
+@media(max-width:740px) {
+  .issue-nav .ast-quick-access { display:grid; grid-template-columns:auto auto auto; gap:0; padding:.1rem .3rem; }
+  .issue-nav a:first-child { grid-column:1/-1; }
+  .issue-nav a { padding:.35rem clamp(.2rem,1.5vw,.65rem); font-size:.875rem; }
+}
+.hero-section#hero { padding-top:0; }
+#hero .masthead { margin-bottom:clamp(1rem,3vw,2.5rem); }
+.issue-heading { color:var(--color-editorial-ivory); font:600 clamp(1.7rem,3.1vw,2.5rem)/1.2 var(--font-serif); margin:0; text-wrap:balance; }
+#feature-story { font-size:clamp(2rem,5vw,4rem); }
+.story-credit { margin:.85rem 0 1.6rem; font:400 .975rem/1.6 var(--font-sans); color:#f5e6c8; }
+.story-credit time { display:inline-block; margin-right:.8rem; padding-right:1rem; border-right:2px solid #b85b52; }
+.article-body > .ast-narration { padding:1.75rem 0 0; border-bottom:none; margin-bottom:1rem; }
+.ast-watch-feature { background:#f5e6c8; border-top:5px solid #b85b52; padding:clamp(.6rem,2vw,1.5rem); padding-bottom:.3rem; }
+.film-caption { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 1rem; margin-top:.35rem; }
+.film-caption a { display:inline-flex; align-items:center; min-height:44px; color:#040814; font:500 .9rem/1.4 var(--font-sans); text-underline-offset:.25em; }
+.film-caption [data-play] { font:600 clamp(1.1rem,2.1vw,1.6rem)/1.25 var(--font-serif); text-decoration:none; }
+.film-caption a:focus-visible,.ast-watch-feature .ast-video-poster:focus-visible { outline:3px solid #040814; outline-offset:2px; }
+.film-frame { display:block; width:100%; aspect-ratio:16/9; border:0; background:#040814; }
+.ast-narration .ast-listen-feature { margin:1.75rem 0 0; padding:0; border:0; display:grid; align-items:center; gap:.5rem 1rem; }
+.ast-narration .ast-listen-feature :is(h3,audio,.ast-media__actions) { margin:0; width:100%; }
+@media(min-width:890px) {
+  .ast-narration .ast-listen-feature { grid-template-columns:auto minmax(240px,1fr) auto; }
+}
+.song-name { font:500 1.4rem/1.5 var(--font-serif); color:#f5e6c8; margin:.5rem 0; }
+.films, .ast-media .score { border-top:1px solid var(--color-border-subtle); margin-top:2rem; padding-top:2rem; }
+#video { scroll-margin-top:1.5rem; margin-bottom:1.5rem; }
+.film-pair { display:grid; gap:1.5rem; }
+.film-pair > div { min-width:0; }
+.film-pair .ast-media__actions { margin-top:.4rem; }
+@media(min-width:890px) {
+  .film-pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .film-pair > div { display:grid; grid-template-rows:subgrid; grid-row:span 3; row-gap:.5rem; }
+}
+.score .score-actions a,.score .score-tools,.score .score-tools :is(a,button) { font-family:var(--font-sans); }
+.score .score-actions a:first-child { background:#f5e6c8; }
+
+/* Reserve space while keyboard users are on the skip link. */
+.skip-link:focus-visible {
+  position:static;
+  display:block;
+  width:fit-content;
+  margin: .5rem auto;
+  transition:none;
+}
