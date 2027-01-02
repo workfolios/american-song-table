@@ -339,7 +339,21 @@ test('feature article preserves all 13 chapters and aligns prose with the shared
     const expectedPoster = w < 890 ? expectedNarration : Math.min(720, (expectedNarration - 32) * .6);
     const expectedPreview = w <= 480 ? 82 : w < 890 ? 105 : w < 1024 ? 116 : Math.max(116, Math.min(140, .03125*w + 84));
     expect(state.posterWidths).toHaveLength(2);
-    expect(state.previewWidths).toHaveLength(4);
+    // Two album covers and the magazine cover remain thumbnail previews.
+    expect(state.previewWidths).toHaveLength(3);
+    const sheets = await page.locator('.score-grid img').evaluateAll(images =>
+      images.map(img => { const {x, y, width, height} = img.getBoundingClientRect(); return {x,y,width,height}; }));
+    expect(sheets).toHaveLength(6);
+    const columns = w >= 1024 ? 3 : w >= 768 ? 2 : 1;
+    for (const [i, sheet] of sheets.entries()) {
+      expect(sheet.width).toBeGreaterThan(0);
+      expect(sheet.width / sheet.height).toBeCloseTo(2550 / 3300, 2);
+      expect(sheet.x).toBeCloseTo(sheets[i % columns].x, 0);
+      if (i % columns) {
+        expect(sheet.x).toBeGreaterThan(sheets[i-1].x);
+        expect(sheet.y).toBeCloseTo(sheets[i-1].y, 0);
+      } else if (i) expect(sheet.y).toBeGreaterThan(sheets[i-1].y);
+    }
     for (const width of state.posterWidths) expect(Math.abs(width - expectedPoster)).toBeLessThanOrEqual(1);
     for (const width of state.previewWidths) expect(Math.abs(width - expectedPreview)).toBeLessThanOrEqual(1);
     expect(Math.abs(state.article.width - expected), 'article must use the approved fluid measure').toBeLessThanOrEqual(1);
