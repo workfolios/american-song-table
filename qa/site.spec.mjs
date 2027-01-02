@@ -533,7 +533,7 @@ test('R03 shared editorial footer preserves the brand geometry, aligned layout a
   await expect(footer.locator('.footer-archive-heading')).toHaveText('Archived Issue Index');
   await expect(footer.locator('.footer-issue-season')).toHaveText('Summer 2026 -');
   await expect(footer.locator('.footer-issue-story')).toHaveText('Feature Cover Story: Half Smile Grace');
-  await expect(footer.locator('.footer-issue-story em')).toHaveText('Cover Story — “Half Smile Grace”');
+  await expect(footer.locator('.footer-issue-story em')).toHaveText('Half Smile Grace');
   await expect(footer.locator('.footer-copyright')).toHaveText('© 2026 American Song Table. All rights reserved.');
   await expect(page.locator('#room-beside-you-copyright')).toHaveText('© 2026 Brian Curr. All Rights Reserved.');
   await expect(footer).not.toContainText('Madison Ave');
