@@ -3,7 +3,7 @@
   if (!reader?.showModal) return;
   const pages = [...document.querySelectorAll('.score-grid a')];
   const stage = reader.querySelector('.score-stage');
-  const image = stage.querySelector('img');
+  const image = new Image();
   const zoom = reader.querySelector('[data-zoom]');
   const save = reader.querySelector('a');
   let current = 0;
@@ -20,6 +20,7 @@
     const page = pages[current];
     image.src = page.firstElementChild.src;
     image.alt = page.firstElementChild.alt;
+    stage.replaceChildren(image);
     save.href = page.href;
     reader.querySelector('span').textContent = (current + 1) + ' / ' + pages.length;
     setZoom(false);

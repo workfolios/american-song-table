@@ -137,14 +137,11 @@ test('approved styling renders and the page does not fall back to unstyled HTML'
 test('publication downloads and mobile lead-sheet viewer are available', async ({page, request}, testInfo) => {
   await page.goto('/', {waitUntil: 'domcontentloaded'});
 
-  const pdfHref = await page.getByRole('link', {name: 'Download Three-Page PDF'}).getAttribute('href');
-  const viewerHref = await page.getByRole('link', {name: 'View Mobile Image Set'}).getAttribute('href');
-  const zipHref = await page.getByRole('link', {name: 'Download All Mobile Images (.ZIP)'}).getAttribute('href');
+  const pdfHref = await page.getByRole('link', {name: 'Download PDF for Desktop-Viewing'}).getAttribute('href');
+  const zipHref = await page.getByRole('link', {name: 'Download Complete JPG Set for Mobile/Tablet Viewing'}).getAttribute('href');
 
   expect(pdfHref).toBeTruthy();
-  expect(viewerHref).toBeTruthy();
   expect(zipHref).toBeTruthy();
-  expect(viewerHref).toBe('mobile-lead-sheet/');
 
   await expectResource(request, new URL(pdfHref, page.url()).toString(), 'application/pdf', 100_000);
   await expectResource(
@@ -154,14 +151,34 @@ test('publication downloads and mobile lead-sheet viewer are available', async (
     100_000,
   );
 
+  const sheets = page.locator('.score-grid a');
+  await expect(sheets).toHaveCount(6);
+  for (let n = 1; n <= 6; n++) {
+    const sheet = sheets.nth(n - 1);
+    expect((await sheet.locator('img').getAttribute('src')).endsWith('guitar-tab-' + n + '.webp')).toBe(true);
+    await expectImageLoaded(sheet.locator('img'));
+    await expectResource(request, new URL(await sheet.getAttribute('href'), page.url()).href, 'image/jpeg', 100_000);
+  }
+  await sheets.first().focus();
+  await page.keyboard.press('Enter');
+  const reader = page.locator('#score-reader');
+  await expect(reader).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(reader.locator('a')).toHaveAttribute('href', /guitar-tab-2\.jpg$/);
+  await reader.locator('[data-zoom]').click();
+  await expect(reader.locator('[data-zoom]')).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('Escape');
+  await expect(reader).not.toBeVisible();
+  await expect(sheets.first()).toBeFocused();
+
   await page.goto('/mobile-lead-sheet/', {waitUntil: 'networkidle'});
   await expect(page).toHaveTitle(/Mobile Lead Sheet/i);
   await expect(page.locator('main#lead-sheet-pages')).toBeVisible();
-  await expect(page.getByRole('heading', {name: 'The Room Beside You'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Lyric Lead Sheet / Acoustic Guitar TAB'})).toBeVisible();
 
   const viewerImages = page.locator('main img');
-  await expect(viewerImages).toHaveCount(3);
-  for (let index = 0; index < 3; index += 1) {
+  await expect(viewerImages).toHaveCount(6);
+  for (let index = 0; index < 6; index += 1) {
     await expectImageLoaded(viewerImages.nth(index));
   }
 

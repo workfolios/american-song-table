@@ -30,3 +30,5 @@ html:has(#score-reader[open]) { overflow: hidden; }
 .score-stage { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .score-stage img { display: block; margin: auto; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
 .score-stage.zoom img { width: max(165%,1100px); max-width: none; height: auto; cursor: zoom-out; }
+.score-mobile { background: #020814; font-family: Inter, sans-serif; }
+.score-mobile h1 { font-family: "Playfair Display", Georgia, serif; }
