@@ -1886,3 +1886,12 @@ body:has(.archive-dialog[open]) { overflow: hidden; }
 }
 .score .score-actions a,.score .score-tools,.score .score-tools :is(a,button) { font-family:var(--font-sans); }
 .score .score-actions a:first-child { background:#f5e6c8; }
+
+/* Reserve space while keyboard users are on the skip link. */
+.skip-link:focus-visible {
+  position:static;
+  display:block;
+  width:fit-content;
+  margin: .5rem auto;
+  transition:none;
+}
