@@ -181,7 +181,7 @@ test('breakpoint boundaries and landscape orientation remain overflow-safe', asy
         subtitleFont,
         mastheadHeight: document.querySelector('.masthead').getBoundingClientRect().height,
         navCount: document.querySelectorAll('nav.ast-quick-access').length,
-        navIntegrated: Boolean(hero?.querySelector('nav.ast-quick-access')),
+        navIntegrated: Boolean(document.querySelector('header.issue-nav nav.ast-quick-access') && document.querySelector('#hero .masthead')),
         navBottom: document.querySelector('.ast-quick-access').getBoundingClientRect().bottom + scrollY,
         navPosition: getComputedStyle(document.querySelector('.ast-quick-access')).position,
         navLinks: [...document.querySelectorAll('.ast-quick-access a')].map(a => ({
@@ -199,7 +199,7 @@ test('breakpoint boundaries and landscape orientation remain overflow-safe', asy
     expect(state.navCount).toBe(1);
     expect(state.navIntegrated).toBe(true);
     expect(['static', 'relative']).toContain(state.navPosition);
-    expect(state.navLinks.map(link => link.href)).toEqual(['#visual-narration', '#feature-story', '#ast-media-heading']);
+    expect(state.navLinks.map(link => link.href)).toEqual(['#masthead', '#feature-story', '#video', '#lead-sheet']);
     for (const link of state.navLinks) {
       expect(link.height).toBeGreaterThanOrEqual(43.99);
       expect(link.left).toBeGreaterThanOrEqual(0);

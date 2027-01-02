@@ -323,7 +323,7 @@ test('feature article preserves all 13 chapters and aligns prose with the shared
       expect(Math.abs(state.article.width - targets[w]), 'article matches the approved viewport target').toBeLessThanOrEqual(1);
     }
     if (targets[w] && w >= 1024) {
-      for (const selector of ['.ast-media__container > .ast-issue-width', '.ast-companions', '.issue-footer .footer-container']) {
+      for (const selector of ['.ast-media__container > .ast-issue-width', '#lead-sheet', '.issue-footer .footer-container']) {
         const box = await page.locator(selector).boundingBox();
         expect(Math.abs(box.width - targets[w])).toBeLessThanOrEqual(1);
         expect(Math.abs(box.x - (state.clientWidth - targets[w])/2)).toBeLessThanOrEqual(1);
@@ -336,11 +336,11 @@ test('feature article preserves all 13 chapters and aligns prose with the shared
     expect(createHash('sha256').update(JSON.stringify(state.proseAndHeadings)).digest('hex'),
       'approved R04 chapter headings and prose remain unchanged').toBe('d7c78d99a92695cf14d00fe2f52a6be24dbd13f3d3f75de440069ed568adb564');
     expect(state.lineHeight).toBeCloseTo(state.fontSize * 1.8, 1);
-    const expectedPoster = w < 890 ? expectedNarration : Math.min(720, (expectedNarration - 32) * .6);
+    const pairWidth = w < 890 ? expectedNarration : (expectedNarration - 24) / 2;
     const expectedPreview = w <= 480 ? 82 : w < 890 ? 105 : w < 1024 ? 116 : Math.max(116, Math.min(140, .03125*w + 84));
-    expect(state.posterWidths).toHaveLength(2);
-    // Two album covers and the magazine cover remain thumbnail previews.
-    expect(state.previewWidths).toHaveLength(3);
+    expect(state.posterWidths).toHaveLength(3);
+    // Two album covers remain thumbnail previews.
+    expect(state.previewWidths).toHaveLength(2);
     const sheets = await page.locator('.score-grid img').evaluateAll(images =>
       images.map(img => { const {x, y, width, height} = img.getBoundingClientRect(); return {x,y,width,height}; }));
     expect(sheets).toHaveLength(6);
@@ -354,7 +354,8 @@ test('feature article preserves all 13 chapters and aligns prose with the shared
         expect(sheet.y).toBeCloseTo(sheets[i-1].y, 0);
       } else if (i) expect(sheet.y).toBeGreaterThan(sheets[i-1].y);
     }
-    for (const width of state.posterWidths) expect(Math.abs(width - expectedPoster)).toBeLessThanOrEqual(1);
+    expect(state.posterWidths[0]).toBeGreaterThanOrEqual(expectedNarration - 49);
+    for (const width of state.posterWidths.slice(1)) expect(Math.abs(width - pairWidth)).toBeLessThanOrEqual(1);
     for (const width of state.previewWidths) expect(Math.abs(width - expectedPreview)).toBeLessThanOrEqual(1);
     expect(Math.abs(state.article.width - expected), 'article must use the approved fluid measure').toBeLessThanOrEqual(1);
     expect(Math.abs(state.article.left + state.article.right - state.contentLeft - state.contentRight), 'article must remain centered within the existing editorial frame').toBeLessThanOrEqual(1);
@@ -411,9 +412,11 @@ test('R01 quick access, media routes, image proportions, responsive composition 
   });
   await page.goto('/', {waitUntil: 'networkidle'});
   const navigation = page.getByRole('navigation', {name: 'Explore the issue'});
-  await expect(navigation.getByRole('link', {name: 'Watch Visual Narration'})).toHaveAttribute('href', '#visual-narration');
-  await expect(navigation.getByRole('link', {name: 'Read Cover Story'})).toHaveAttribute('href', '#feature-story');
-  await expect(navigation.getByRole('link', {name: 'Listen & Download'})).toHaveAttribute('href', '#ast-media-heading');
+  await expect(navigation.getByRole('link')).toHaveText(['Summer 2026 Issue Archive','Cover Story','Video','Lyric Lead Sheet']);
+  expect(await navigation.locator('a').evaluateAll(a=>a.map(x=>x.hash))).toEqual(['#masthead','#feature-story','#video','#lead-sheet']);
+  await expect(page.locator('#feature-story')).toHaveText('Half Smile Grace');
+  await expect(page.locator('.story-credit time')).toHaveText('July 2026');
+  await expect(page.locator('.ast-companions, .ast-print-preview')).toHaveCount(0);
   for (const link of await navigation.getByRole('link').all()) {
     await link.click();
     const href = await link.getAttribute('href');
@@ -424,8 +427,8 @@ test('R01 quick access, media routes, image proportions, responsive composition 
     expect(await link.evaluate(el => parseFloat(getComputedStyle(el).minHeight))).toBeGreaterThanOrEqual(44);
   }
   const posters = page.locator('.ast-video-poster');
-  await expect(posters).toHaveCount(2);
-  const links = ['https://youtu.be/SerJqrgbstM', 'https://youtu.be/wjq-DVO3atk'];
+  await expect(posters).toHaveCount(3);
+  const links = ['https://youtu.be/SerJqrgbstM', 'https://youtu.be/wjq-DVO3atk', 'https://youtu.be/SerJqrgbstM'];
   for (let i = 0; i < links.length; i++) {
     await expect(posters.nth(i)).toHaveAttribute('href', links[i]);
     await expect(posters.nth(i)).toHaveAttribute('target', '_blank');
@@ -446,12 +449,10 @@ test('R01 quick access, media routes, image proportions, responsive composition 
     'assets/media/audio/the-room-beside-you.mp3',
     'assets/media/audio/the-room-beside-you-still-starlight-version.mp3',
     'assets/media/video/the-room-beside-you-still-starlight-version-lake-byron-visualization.mp4',
-    'assets/media/american-song-table-summer-2026.jpg',
   ];
   for (const href of downloads) await expect(page.locator(`a[download][href="${href}"]`)).toHaveCount(1);
   if (testInfo.project.name === 'chromium-desktop-1440') {
     await expectResource(request, new URL(downloads[3], page.url()).toString(), ['video/mp4', 'application/octet-stream'], 60_000_000);
-    await expectResource(request, new URL(downloads[4], page.url()).toString(), 'image/jpeg', 500_000);
   }
   const layout = await page.evaluate(() => {
     const rect = sel => document.querySelector(sel).getBoundingClientRect();
@@ -465,7 +466,7 @@ test('R01 quick access, media routes, image proportions, responsive composition 
   });
   expect(layout.mediaAligned).toBe(true);
   if (layout.width >= 890) {
-    expect(layout.listenLeft).toBeGreaterThan(layout.watchLeft);
+    expect(layout.listenTop).toBeGreaterThan(layout.watchBottom);
     expect(layout.starlightLeft).toBeGreaterThan(layout.originalLeft);
     expect(Math.abs(layout.originalTop - layout.starlightTop)).toBeLessThanOrEqual(1);
   } else {
@@ -562,7 +563,7 @@ test('R03 shared editorial footer preserves the brand geometry, aligned layout a
       const elements = [...root.querySelectorAll('.footer-imprint, .footer-mark, .footer-dedication, .footer-archive, .footer-archive-heading, .footer-issue-copy, .footer-issue-story, .footer-copyright, .footer-utility-links, a')];
       return {width:innerWidth,
         docWidth:document.documentElement.clientWidth, docScrollWidth:document.documentElement.scrollWidth,
-        root:rect(root), container:rect(find('.footer-container')), media:rect(document.querySelector('.ast-media .ast-issue-width')), companions:rect(document.querySelector('.ast-companions')), imprint:rect(find('.footer-imprint')), archive:rect(find('.footer-archive')),
+        root:rect(root), container:rect(find('.footer-container')), media:rect(document.querySelector('.ast-media .ast-issue-width')), sheet:rect(document.querySelector('#lead-sheet')), imprint:rect(find('.footer-imprint')), archive:rect(find('.footer-archive')),
         mark:rect(logo), dedication:rect(find('.footer-dedication')),
         headingSize:parseFloat(getComputedStyle(find('.footer-archive-heading')).fontSize),
         issueSize:parseFloat(getComputedStyle(find('.footer-issue-season')).fontSize),
@@ -576,9 +577,9 @@ test('R03 shared editorial footer preserves the brand geometry, aligned layout a
     expect(geometry.radius).toBe('0px');
     expect(Math.abs(geometry.container.left-geometry.media.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(geometry.container.right-geometry.media.right)).toBeLessThanOrEqual(1);
-    expect(Math.abs(geometry.container.left-geometry.companions.left)).toBeLessThanOrEqual(1);
-    expect(Math.abs(geometry.container.right-geometry.companions.right)).toBeLessThanOrEqual(1);
-    expect(geometry.root.top-geometry.companions.bottom).toBeLessThanOrEqual(45);
+    expect(Math.abs(geometry.container.left-geometry.sheet.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry.container.right-geometry.sheet.right)).toBeLessThanOrEqual(1);
+    expect(geometry.root.top-geometry.sheet.bottom).toBeLessThanOrEqual(45);
     expect(Math.abs(geometry.mark.width-geometry.mark.height)).toBeLessThanOrEqual(1);
     expect(geometry.headingSize).toBeGreaterThan(geometry.issueSize);
     for (const r of geometry.active) expect(Math.round(r.height*100)/100).toBeGreaterThanOrEqual(44);
@@ -740,4 +741,20 @@ test('R03 inquiry preserves the endpoint, controls focus, validates and handles 
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   expect(calls).toBe(3);
+});
+
+test('three inline video launchers use the correct embed and restore previous artwork', async ({page}) => {
+  await page.route('https://www.youtube.com/embed/**', route => route.fulfill({contentType:'text/html',body:'<title>Player fixture</title>'}));
+  await page.goto('/');
+  for (const [selector,id] of [['[data-play]','SerJqrgbstM'],['.films [data-film="wjq-DVO3atk"]','wjq-DVO3atk'],['.films [data-film="SerJqrgbstM"]','SerJqrgbstM']]) {
+    await page.locator(selector).click();
+    const frame=page.locator('iframe');
+    await expect(frame).toHaveCount(1);
+    await expect(frame).toBeVisible();
+    const url=new URL(await frame.getAttribute('src'));
+    expect(url.origin).toBe('https://www.youtube.com');
+    expect(url.pathname).toBe('/embed/'+id);
+    expect(url.searchParams.get('autoplay')).toBe('1');
+    await expect(page.locator('.ast-video-poster')).toHaveCount(2);
+  }
 });

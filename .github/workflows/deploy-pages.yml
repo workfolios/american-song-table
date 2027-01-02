@@ -67,7 +67,6 @@ jobs:
           test -s dist/refinement.css
           test -s dist/refinement.js
           test -s dist/sitemap.xml
-          test -s dist/assets/media/american-song-table-summer-2026.jpg
           grep '  public/assets/downloads/lead-sheet/' SHA256.txt | sed 's|  public/|  dist/|' | sha256sum --check --strict
           test -s dist/score.js
           test -s dist/score.css
