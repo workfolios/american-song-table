@@ -65,8 +65,8 @@ test('approved styling renders and the page does not fall back to unstyled HTML'
     links.map((link) => link.href),
   );
   const pageOrigin = new URL(page.url()).origin;
-  const stylesheetUrl = stylesheetUrls.find((url) => new URL(url).origin === pageOrigin);
-  expect(stylesheetUrl, 'A same-origin production stylesheet should be linked').toBeTruthy();
+  const stylesheetUrl = stylesheetUrls.find((url) => new URL(url).origin === pageOrigin && new URL(url).pathname.includes('/assets/index-'));
+  expect(stylesheetUrl, 'The main same-origin production stylesheet should be linked').toBeTruthy();
 
   const stylesheetResponse = await request.get(stylesheetUrl);
   expect(stylesheetResponse.status()).toBe(200);
