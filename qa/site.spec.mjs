@@ -72,7 +72,7 @@ test('approved styling renders and the page does not fall back to unstyled HTML'
   expect(stylesheetResponse.status()).toBe(200);
   expect(stylesheetResponse.headers()['content-type'] ?? '').toContain('text/css');
   const stylesheetText = await stylesheetResponse.text();
-  expect(stylesheetText).toMatch(/--color-page-bg:\s*#020814/i);
+  expect(stylesheetText).toMatch(/--color-page-bg:\s*#040814/i);
   expect(stylesheetText).toMatch(/--font-serif:[^;]*Playfair Display/i);
 
   const rendering = await page.evaluate(() => {
@@ -89,8 +89,8 @@ test('approved styling renders and the page does not fall back to unstyled HTML'
     };
   });
 
-  expect(rendering.bodyBackground).toBe('rgb(2, 8, 20)');
-  expect(rendering.bodyColor).toBe('rgb(242, 238, 232)');
+  expect(rendering.bodyBackground).toBe('rgb(4, 8, 20)');
+  expect(rendering.bodyColor).toBe('rgb(255, 255, 255)');
   expect(rendering.bodyFont).toContain('Inter');
   expect(rendering.heroDisplay).toBe('grid');
   expect(rendering.scrollWidth).toBeLessThanOrEqual(rendering.clientWidth + 1);
@@ -199,7 +199,7 @@ test('publication downloads and mobile lead-sheet viewer are available', async (
       clientWidth: document.documentElement.clientWidth,
     };
   });
-  expect(viewerRendering.background).toBe('rgb(2, 8, 20)');
+  expect(viewerRendering.background).toBe('rgb(4, 8, 20)');
   expect(viewerRendering.bodyFont).toContain('Inter');
   expect(viewerRendering.headingFont).toContain('Playfair Display');
   expect(viewerRendering.interLoaded).toBe(true);
@@ -414,8 +414,18 @@ test('R01 quick access, media routes, image proportions, responsive composition 
   const navigation = page.getByRole('navigation', {name: 'Explore the issue'});
   await expect(navigation.getByRole('link')).toHaveText(['Summer 2026 Issue Archive','Cover Story','Video','Lyric Lead Sheet']);
   expect(await navigation.locator('a').evaluateAll(a=>a.map(x=>x.hash))).toEqual(['#masthead','#feature-story','#video','#lead-sheet']);
-  await expect(page.locator('#feature-story')).toHaveText('Half Smile Grace');
-  await expect(page.locator('.story-credit time')).toHaveText('July 2026');
+  await expect(page.locator('#feature-story')).toHaveText('Cover Story — “Half Smile Grace”');
+  await expect(page.locator('.story-credit time')).toHaveText('July 25, 2026');
+  await expect(page.locator('#feature-story + .ast-watch-feature + .story-title + .ast-listen-feature audio')).toHaveCount(1);
+  await expect(page.locator('.story-title h3')).toHaveText('Half Smile Grace');
+  const hierarchy = await page.evaluate(() => {
+    const size = s => parseFloat(getComputedStyle(document.querySelector(s)).fontSize);
+    return [...document.querySelectorAll('.issue-heading')].every(h => parseFloat(getComputedStyle(h).fontSize) > size('.story-title h3'))
+      && size('.story-title h3') > size('.chapter-title');
+  });
+  expect(hierarchy).toBe(true);
+  for (const plate of await page.locator('.ast-watch-feature,.ast-listen-feature,.ast-media__recording,.film-pair > div,.score-actions a').all())
+    await expect(plate).toHaveCSS('background-color','rgb(184, 91, 82)');
   await expect(page.locator('.ast-companions, .ast-print-preview')).toHaveCount(0);
   for (const link of await navigation.getByRole('link').all()) {
     await link.click();
