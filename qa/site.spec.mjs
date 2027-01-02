@@ -65,8 +65,8 @@ test('approved styling renders and the page does not fall back to unstyled HTML'
     links.map((link) => link.href),
   );
   const pageOrigin = new URL(page.url()).origin;
-  const stylesheetUrl = stylesheetUrls.find((url) => new URL(url).origin === pageOrigin);
-  expect(stylesheetUrl, 'A same-origin production stylesheet should be linked').toBeTruthy();
+  const stylesheetUrl = stylesheetUrls.find((url) => new URL(url).origin === pageOrigin && new URL(url).pathname.includes('/assets/index-'));
+  expect(stylesheetUrl, 'The main same-origin production stylesheet should be linked').toBeTruthy();
 
   const stylesheetResponse = await request.get(stylesheetUrl);
   expect(stylesheetResponse.status()).toBe(200);
@@ -137,14 +137,11 @@ test('approved styling renders and the page does not fall back to unstyled HTML'
 test('publication downloads and mobile lead-sheet viewer are available', async ({page, request}, testInfo) => {
   await page.goto('/', {waitUntil: 'domcontentloaded'});
 
-  const pdfHref = await page.getByRole('link', {name: 'Download Three-Page PDF'}).getAttribute('href');
-  const viewerHref = await page.getByRole('link', {name: 'View Mobile Image Set'}).getAttribute('href');
-  const zipHref = await page.getByRole('link', {name: 'Download All Mobile Images (.ZIP)'}).getAttribute('href');
+  const pdfHref = await page.getByRole('link', {name: 'Download PDF for Desktop-Viewing'}).getAttribute('href');
+  const zipHref = await page.getByRole('link', {name: 'Download Complete JPG Set for Mobile/Tablet Viewing'}).getAttribute('href');
 
   expect(pdfHref).toBeTruthy();
-  expect(viewerHref).toBeTruthy();
   expect(zipHref).toBeTruthy();
-  expect(viewerHref).toBe('mobile-lead-sheet/');
 
   await expectResource(request, new URL(pdfHref, page.url()).toString(), 'application/pdf', 100_000);
   await expectResource(
@@ -154,14 +151,34 @@ test('publication downloads and mobile lead-sheet viewer are available', async (
     100_000,
   );
 
+  const sheets = page.locator('.score-grid a');
+  await expect(sheets).toHaveCount(6);
+  for (let n = 1; n <= 6; n++) {
+    const sheet = sheets.nth(n - 1);
+    expect((await sheet.locator('img').getAttribute('src')).endsWith('guitar-tab-' + n + '.webp')).toBe(true);
+    await expectImageLoaded(sheet.locator('img'));
+    await expectResource(request, new URL(await sheet.getAttribute('href'), page.url()).href, 'image/jpeg', 100_000);
+  }
+  await sheets.first().focus();
+  await page.keyboard.press('Enter');
+  const reader = page.locator('#score-reader');
+  await expect(reader).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(reader.locator('a')).toHaveAttribute('href', /guitar-tab-2\.jpg$/);
+  await reader.locator('[data-zoom]').click();
+  await expect(reader.locator('[data-zoom]')).toHaveAttribute('aria-pressed','true');
+  await page.keyboard.press('Escape');
+  await expect(reader).not.toBeVisible();
+  await expect(sheets.first()).toBeFocused();
+
   await page.goto('/mobile-lead-sheet/', {waitUntil: 'networkidle'});
   await expect(page).toHaveTitle(/Mobile Lead Sheet/i);
   await expect(page.locator('main#lead-sheet-pages')).toBeVisible();
-  await expect(page.getByRole('heading', {name: 'The Room Beside You'})).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Lyric Lead Sheet / Acoustic Guitar TAB'})).toBeVisible();
 
   const viewerImages = page.locator('main img');
-  await expect(viewerImages).toHaveCount(3);
-  for (let index = 0; index < 3; index += 1) {
+  await expect(viewerImages).toHaveCount(6);
+  for (let index = 0; index < 6; index += 1) {
     await expectImageLoaded(viewerImages.nth(index));
   }
 
@@ -322,7 +339,21 @@ test('feature article preserves all 13 chapters and aligns prose with the shared
     const expectedPoster = w < 890 ? expectedNarration : Math.min(720, (expectedNarration - 32) * .6);
     const expectedPreview = w <= 480 ? 82 : w < 890 ? 105 : w < 1024 ? 116 : Math.max(116, Math.min(140, .03125*w + 84));
     expect(state.posterWidths).toHaveLength(2);
-    expect(state.previewWidths).toHaveLength(4);
+    // Two album covers and the magazine cover remain thumbnail previews.
+    expect(state.previewWidths).toHaveLength(3);
+    const sheets = await page.locator('.score-grid img').evaluateAll(images =>
+      images.map(img => { const {x, y, width, height} = img.getBoundingClientRect(); return {x,y,width,height}; }));
+    expect(sheets).toHaveLength(6);
+    const columns = w >= 1024 ? 3 : w >= 768 ? 2 : 1;
+    for (const [i, sheet] of sheets.entries()) {
+      expect(sheet.width).toBeGreaterThan(0);
+      expect(sheet.width / sheet.height).toBeCloseTo(2550 / 3300, 2);
+      expect(sheet.x).toBeCloseTo(sheets[i % columns].x, 0);
+      if (i % columns) {
+        expect(sheet.x).toBeGreaterThan(sheets[i-1].x);
+        expect(sheet.y).toBeCloseTo(sheets[i-1].y, 0);
+      } else if (i) expect(sheet.y).toBeGreaterThan(sheets[i-1].y);
+    }
     for (const width of state.posterWidths) expect(Math.abs(width - expectedPoster)).toBeLessThanOrEqual(1);
     for (const width of state.previewWidths) expect(Math.abs(width - expectedPreview)).toBeLessThanOrEqual(1);
     expect(Math.abs(state.article.width - expected), 'article must use the approved fluid measure').toBeLessThanOrEqual(1);

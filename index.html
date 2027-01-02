@@ -7,6 +7,8 @@
   <meta name="description" content="Half Smile Grace is an American Song Table cover story on The Room Beside You, a living legacy tribute song for Karen Sunderman shaped by restraint, Lake Byron memory, quiet strength, and the warmth of an American story-song.">
   <meta name="theme-color" content="#020814">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="score.css">
+  <script defer src="score.js"></script>
 </head>
 <body>
 
@@ -284,27 +286,46 @@
                 <a class="ast-media__download" href="assets/media/american-song-table-summer-2026.jpg" download>Download JPG <span class="ast-file-size">(0.5 MB)</span></a>
               </div>
             </div>
-        <div class="ast-media__item ast-companion-lead" aria-labelledby="ast-lead-sheet-title" aria-describedby="ast-lead-sheet-description">
-          <div class="ast-companion-cover">
-            <img class="ast-print-preview" src="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-lyric-lead-sheet-cover.jpg" alt="Lyric lead sheet cover" loading="lazy" decoding="async">
-            <div>
-          <h4 class="ast-media__title" id="ast-lead-sheet-title">Lyric Lead Sheet / Guitar Chord Chart</h4>
-          <p class="ast-media__description" id="ast-lead-sheet-description">A three-page lyric and chord reference for reading, playing, singing along, or keeping with the song.</p>
+          <section class="score" id="lead-sheet" aria-labelledby="ast-lead-sheet-title">
+            <header class="score-head">
+              <h4 id="ast-lead-sheet-title">Lyric Lead Sheet / Acoustic Guitar TAB</h4>
+              <div class="score-actions">
+                <a href="assets/downloads/lead-sheet/the-room-beside-you-lyric-lead-sheet.pdf" download>Download PDF for <span>Desktop-Viewing</span></a>
+                <a href="assets/downloads/lead-sheet/Lyric%20Lead%20Sheet%20-%20Mobile%20Download.zip" download>Download Complete JPG Set for Mobile/Tablet Viewing</a>
+              </div>
+            </header>
+            <div class="score-grid">
+              <a href="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-1.jpg" aria-label="Enlarge page 1 of 6 — Lake Byron cover">
+                <img src="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-1.webp" width="2550" height="3300" loading="lazy" decoding="async" alt="Lake Byron cover">
+              </a>
+              <a href="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-2.jpg" aria-label="Enlarge page 2 of 6 — Intro, Verse 1 and TAB key">
+                <img src="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-2.webp" width="2550" height="3300" loading="lazy" decoding="async" alt="Intro, Verse 1 and TAB key">
+              </a>
+              <a href="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-3.jpg" aria-label="Enlarge page 3 of 6 — Chorus and Verse 2">
+                <img src="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-3.webp" width="2550" height="3300" loading="lazy" decoding="async" alt="Chorus and Verse 2">
+              </a>
+              <a href="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-4.jpg" aria-label="Enlarge page 4 of 6 — Chorus and bridge">
+                <img src="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-4.webp" width="2550" height="3300" loading="lazy" decoding="async" alt="Chorus and bridge">
+              </a>
+              <a href="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-5.jpg" aria-label="Enlarge page 5 of 6 — Final chorus, outro and chord shapes">
+                <img src="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-5.webp" width="2550" height="3300" loading="lazy" decoding="async" alt="Final chorus, outro and chord shapes">
+              </a>
+              <a href="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-6.jpg" aria-label="Enlarge page 6 of 6 — Portrait and family dedication">
+                <img src="assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-6.webp" width="2550" height="3300" loading="lazy" decoding="async" alt="Portrait and family dedication">
+              </a>
             </div>
-          </div>
-
-          <div class="ast-media__actions ast-media__actions--downloads">
-            <div class="ast-media__pdf-set">
-              <a class="ast-media__download" href="assets/downloads/lead-sheet/the-room-beside-you-lyric-lead-sheet-guitar-chart.pdf" download>Download Three-Page PDF</a>
-              <p class="ast-media__supporting">For desktop-viewing.</p>
-            </div>
-
-            <div class="ast-media__mobile-set">
-              <a class="ast-media__download" href="assets/downloads/lead-sheet/the-room-beside-you-lyric-lead-sheet-mobile-images.zip" download>Download Mobile Image Set</a>
-              <p class="ast-media__supporting">For mobile or tablet device-viewing. Ideal for text message sharing.</p>
-            </div>
-          </div>
-        </div>
+            <dialog id="score-reader" aria-label="Lyric Lead Sheet">
+              <div class="score-tools">
+                <button type="button" data-prev aria-label="Previous page">←</button>
+                <span aria-live="polite"></span>
+                <button type="button" data-next aria-label="Next page">→</button>
+                <button type="button" data-zoom aria-pressed="false">Zoom</button>
+                <a download>Download JPG</a>
+                <button type="button" data-close autofocus>Close</button>
+              </div>
+              <div class="score-stage" tabindex="0" role="region" aria-label="Enlarged page"></div>
+            </dialog>
+          </section>
           </div>
         </section>
         </div>

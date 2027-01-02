@@ -2,8 +2,6 @@ d7b49bfe7aadd8fb44900d2da300f529f0409f9747956483a6b79617c1c0fa7c  assets/images/
 6c4fc6c4a447f5ba753cf542548435a1a975f57a2c0fb85b214b33a32da773d0  assets/images/editorial/american-song-table-masthead.png
 c780efd89fae44db7bcdccfdb6d25bb41383a1b3c5d76439664cf49ab3d410ce  assets/images/editorial/american-song-table-masthead.svg
 80aacebf664dca8e04e121565b330012cd78a911641b3afabbf3f72306efd48e  assets/images/editorial/karen-profile-editorial-final.png
-8bab8dd30eb6929e2279aab70e880a4a341aa74c7fb12bfba5097b61122bbdbd  .github/workflows/the-room-beside-you-lyric-lead-sheet-guitar-chart.pdf
-d01f60e78388cdd22f30b8107072e8c187095ba767f20892edfb0c5158f28486  .github/workflows/the-room-beside-you-lyric-lead-sheet-mobile-images.zip
 8ff177be64cd6b4960e487c778933044684a747601c494f8a2e254d2f81d78a8  public/assets/media/american-song-table-summer-2026.jpg
 f5ee90cac05eb3875a8f227a7329cb269cd1e69522610b7207725e2f16d7c00f  public/assets/media/audio/american-song-table-summer-2026-issue-article-narration.mp3
 f8b16dc631316b363ce294b399d3c7cd01680e6b00ac79f51b224f785a491512  public/assets/media/audio/the-room-beside-you-still-starlight-version.mp3
@@ -17,3 +15,17 @@ fc6167800803267155428d12056141b80eff08aabb58d2fa0153c96a40220aa7  public/assets/
 e3ac9267495a4122a078749bacdc855a194a8c246cd1aa0d1008ba931e255443  public/assets/images/editorial/american-song-table-youtube-profile.png
 9720b9682337d08fe3880be084f6af4338e575bd7036fd6f391b8a1f6cfe2aae  public/assets/images/editorial/american-song-table-footer-mark-ivory.svg
 23123923ade3d77de0cacd009bda9f05d91622e678408e616baafe7d36f18929  public/assets/images/editorial/american-song-table-footer-mark-circle.svg
+00cac7867564e79615d4bb44dffcae04063e51361ada005551c64b99527c40f2  public/assets/downloads/lead-sheet/Lyric Lead Sheet - Mobile Download.zip
+a2c5dcdb5c2b8b454e9a50912afec7d1441b9d9707f59a9cd05b9fa7d273e820  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-1.jpg
+1b14c65f01e8c4b5a69dd62c64584c879d14d9b6dc2966c78f04995badac2ae8  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-1.webp
+0c5779552c3318f770cc8e413e476d0a4003dc539056c21d0704380a1069b4c4  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-2.jpg
+a0aa8acb2dde37f5708a135f8722597ffbf3400963add3dc031fa69c1f1eaad7  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-2.webp
+0aa42f821db37137d215ff0c25dc1eaf95691ecadda2b6be9906e42cc149cdba  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-3.jpg
+7a90c7a3f5f2ac414853a5dd3aed1350c04c198f763a33a936337ac0c29cc516  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-3.webp
+7ba4f070d6a5af38a0db2974d8cc23fc3f7ca92aa585d98c9f061fc6942ad56c  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-4.jpg
+2627b2fec9bef1a29b0c001422e54ca84b4a2f80e2a0e1c26675f1e873720ccb  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-4.webp
+17e9610f7eedbdd0dfe6da5ec0f5a47d806ac090079ffea589b9feb9775cf2ff  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-5.jpg
+41ab23ee609408e88f6a9f1f1b748cf86ffc4ae360c4ed775336b926e15bde05  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-5.webp
+75291127f866945d5a6a6a01b802574c1e60a572478a11ed0f3abeeddb6fa40d  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-6.jpg
+25aaa43ef6b932f73f1d1040692139b3e98c95cd1fb4cbf5582a29a899a2e419  public/assets/downloads/lead-sheet/mobile-images/the-room-beside-you-guitar-tab-6.webp
+2b99bfed8841b426309c2fb50a71bce4b769c06afb525b0f701de1855deee316  public/assets/downloads/lead-sheet/the-room-beside-you-lyric-lead-sheet.pdf
